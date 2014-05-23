@@ -7,7 +7,7 @@ To get started with developing the HDFS toolkit.
 1. Go to the root of the toolkit (com.ibm.streamsx.hdfs)
 1. Type "ant"
 
-This will invoke the Ant Build.  build.xml will in turn invoke Maven to download all dependencies required for Kafka.  MQTT dependencies are already included as part of the toolkit.  Once the dependencies are downloaded, build.xml will proceed to build the java files and call spl-make-toolkit.
+This will invoke the Ant Build.  build.xml will in turn invoke Maven to download all dependencies required. build.xml will proceed to build the java files and call spl-make-toolkit.
 
 ## Getting Started with Streams Studio
 
