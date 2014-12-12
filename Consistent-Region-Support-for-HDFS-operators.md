@@ -55,6 +55,13 @@ To support this case, we need to do the following:
 * On Checkpoint:  The operator saves the current filename to checkpoint.  It also saves the current filenum value to checkpoint.
 * On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  It checks if the filename with checkpoint exists, if so, copy and move to another directory.  The operator creates the file with filename from checkpoint.  When the next tuple comes in, the operator opens the file and start writing.  Operator restores fileNum value from checkpoint.
 
+With this approach, the user will get the following behavior:
+
+* When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.
+* If an upstream operator crash, the reset method is called. On reset, we will reopen files that are stored in the checkpoint.  If file already exist, we will move the file to a user-defined location to avoid losing data from these files.  If close modes like tuplesPerFile, bytesPerFile, timePerFile are set, these counters are reset to 0, and we will start over as we are writing the file from scratch.
+* If the HDFS2FileSink operator crashes, the operator will be restarted. On initialize, it checks if the file exists. In this case, the file will exist, and we will move it to a location as specified by the user. We will create a new file as specified by parameter.
+* In this case, we guaranteed that tuples will be written to a file at least once.  We do not guaranteed that the tuples will be written to the same file as if there has been no failures.
+
 ## Case 3:  Filename coming from input tuple
 
 HDFS2FileSink operator also allows user to provide filename as an input attribute.  The current behavior is that if the filename has changed from the one we are writing to, we will close the current file, create file as specified by the input attribute.  If file already exists, the file will be overwritten.
