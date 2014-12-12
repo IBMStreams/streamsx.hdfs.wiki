@@ -1,6 +1,6 @@
 # HDFS2FileSink
 
-HDFS file system has the following limitations in terms or writing files:
+HDFS file system has the following limitations when writing files:
 * Random write access not supported - this causes challenges with resetting the operator as we cannot randomly move the file pointer back to a checkpoint location.
 * Append - in our experiments in supporting append with file write, this feature still seems somewhat unstable.  I was not able to get it to run without modifying file replication count.  In my opinion, we should not be in the business of changing this file setting.  But if the cluster is not set up correctly, append feature does not work.
 
