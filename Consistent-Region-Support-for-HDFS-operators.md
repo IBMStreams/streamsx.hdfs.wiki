@@ -11,11 +11,13 @@ Due to the limitations with HDFS write, our goal for consistent region is to ach
 
 At the most basic level, HDFS2FileSink only needs a file with a static filename.
 
-```() as lineSink1 = HDFS2FileSink(Functor_3_out0 as inPort0Alias)  
+```
+() as lineSink1 = HDFS2FileSink(Functor_3_out0 as inPort0Alias)  
 {  
     param  
         file: "consistent.txt";  
-}```
+}
+```
 
 * On Init:  The operator checks if the file to be opened exists.  If the file already exists, the operator move existing file to another directory or rename the file.  The operator will create the file with the name from the parameter.
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
