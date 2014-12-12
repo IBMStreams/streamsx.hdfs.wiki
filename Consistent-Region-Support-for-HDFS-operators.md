@@ -39,7 +39,7 @@ On a separate topic, we can also add the following feature for Streams 3.2.2:
 With this approach, the user will get the following behavior:
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
 * If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will simply write the tuples out to the same file.  As a result, duplicated tuples can be resulted in the file.
-* If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, it checks if the file exists.  In this case, the file will exist, and we will move it to a location as specified by the user.  We will create a new file as specified by parameter.
+* If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, it checks if the file exists.  In this case, the file will exist, and we will move it to a location as specified by the user. In the case of reset, we may have to append an unique identifier like pe launch count, timestamp to the file before we move it.  The concern is that if the operator crash quickly multiple times, we may end up overwriting the files that have been moved if the same name is used. We will create a new file as specified by parameter.
 
 ## Case 2:  Dynamic Filename
 
