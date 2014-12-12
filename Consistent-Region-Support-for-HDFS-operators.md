@@ -54,3 +54,15 @@ To support this case, we need to do the following:
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
 * On Checkpoint:  The operator saves the current filename to checkpoint.  It also saves the current filenum value to checkpoint.
 * On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  It checks if the filename with checkpoint exists, if so, copy and move to another directory.  The operator creates the file with filename from checkpoint.  When the next tuple comes in, the operator opens the file and start writing.  Operator restores fileNum value from checkpoint.
+
+## Case 3:  Filename coming from input tuple
+
+HDFS2FileSink operator also allows user to provide filename as an input attribute.  The current behavior is that if the filename has changed from the one we are writing to, we will close the current file, create file as specified by the input attribute.  If file already exists, the file will be overwritten.
+
+To support this case, we need to do the following (same as case 2):
+* On Init:  The operator regenerates the filename to be used for writing.  If file exists, overwrite or move file as specified by parameter.
+* On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
+* On Checkpoint:  The operator saves the current filename to checkpoint.  It also saves the current filenum value to checkpoint.
+* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  It checks if the filename with checkpoint exists, if so, copy and move to another directory.  The operator creates the file with filename from checkpoint.  When the next tuple comes in, the operator opens the file and start writing.  Operator restores fileNum value from checkpoint.
+
+In addition, we need to look at this code again and support the onFileExist and moveToDirOnFileExist parameters with this feature.  We do not want to overwrite files without user's permission.
