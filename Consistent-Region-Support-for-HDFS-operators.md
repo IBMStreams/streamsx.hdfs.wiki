@@ -4,8 +4,10 @@ HDFS file system has the following limitations in terms or writing files:
 * Random write access not supported - this causes challenges with resetting the operator as we cannot randomly move the file pointer back to a checkpoint location.
 * Append - in our experiments in supporting append with file write, this feature still seems somewhat unstable.  I was not able to get it to run without modifying file replication count.  In my opinion, we should not be in the business of changing this file setting.  But if the cluster is not set up correctly, append feature does not work.
 
+The danger with HDFS2FileSink with consistent region is that because we cannot append to a file, if we reopen the same file for writing, we end up overwriting data that has been stored in the file.
+
 ## Goals
-Due to the limitations with HDFS write, our goal for consistent region is to achieve at least once processing, where we allow for duplicated tuples to be written in the file.  
+Due to the limitations with HDFS write, our goal for consistent region is to achieve at least once processing, where we allow for duplicated tuples to be written in the file.  We do not want to accidentally overwrite data that is already written to the file system.
 
 ## Case 1:  Static filename
 
