@@ -26,8 +26,8 @@ At the most basic level, HDFS2FileSink only needs a file with a static filename.
 
 Add following parameters:
 * onFileExist- parameter to control what to do if a file already exists.  Default is overwrite.
-** "overwrite" - overwrite file
-** "move" - move file to another directory as specified by "moveToDirFileExist" parameter.
+    * "overwrite" - overwrite file
+    * "move" - move file to another directory as specified by "moveToDirFileExist" parameter.
 * moveToDirOnFileExist: dir to move the file to, if onFileExist parameter is set to move the file to another directory:  This parameter must be set of onFileExist is set to move.
 
 On a separate topic, we can also add the following feature for Streams 3.2.2:
