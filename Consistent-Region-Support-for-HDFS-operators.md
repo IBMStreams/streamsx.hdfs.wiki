@@ -32,10 +32,6 @@ Add following parameters:
     * "move" - move file to another directory as specified by "moveToDirFileExist" parameter.
 * moveToDirOnFileExist: dir to move the file to, if onFileExist parameter is set to move the file to another directory:  This parameter must be set of onFileExist is set to move.
 
-On a separate topic, we can also add the following feature for Streams 3.2.2:
-* moveOnClose - boolean to control if file should be moved when it is closed.
-* moveToDirOnClose - dir to move files to if moveOnClose is set to true.  This must be set if moveOnClose is enabled.
-
 With this approach, the user will get the following behavior:
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
 * If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will simply write the tuples out to the same file.  As a result, duplicated tuples can be resulted in the file.
