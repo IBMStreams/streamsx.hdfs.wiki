@@ -11,24 +11,26 @@ Due to the limitations with HDFS write, our goal for consistent region is to ach
 
 At the most basic level, HDFS2FileSink only needs a file with a static filename.
 
-`() as lineSink1 = HDFS2FileSink(Functor_3_out0 as inPort0Alias)`
+`() as lineSink1 = HDFS2FileSink(Functor_3_out0 as inPort0Alias)  `
+`{  `
+    `param  `
+        `file : "consistent.txt" ;  `
+ `}  `
 
-`{`
+* On Init:  The operator checks if the file to be opened exists.  If the file already exists, the operator move existing file to another directory or rename the file.  The operator will create the file with the name from the parameter.
+* On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
+* On Checkpoint:  The operator does not need to do anything.
+* On Reset: The operator does not need to do anything
 
-    `param`
+Add following parameters:
+* fileExists - parameter to control what to do if a file already exists.  0 will overwrite files, 1 will move file to another directory.  Default is overwrite.
+* moveToDirOnFileExist: dir to move the file to, if fileExists parameter is set to move the file to another directory:  This parameter must be set of fileExists is set to move.
 
-
-        `file : "consistent.txt" ;`
-
- `}`
-
-On Init:  The operator checks if the file to be opened exists.  If the file already exists, the operator will overwrite the file.
-
-On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
-
-On Checkpoint:  The operator does not need to do anything.
-
-On Reset: The operator does not need to do anything
+On a separate topic, we can also add the following feature for Streams 3.2.2:
+* moveOnClose - boolean to control if file should be moved when it is closed.
+* moveToDirOnClose - dir to move files to if moveOnClose is set to true.  This must be set if moveOnClose is enabled.
 
 With this approach, the user will get the following behavior:
-If an o
+* When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
+* If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will simply write the tuples out to the same file.  As a result, duplicated tuples can be resulted in the file.
+* If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, it checks if the file exists.  In this case, the file will exist, and we will move it to a location as specified by the user.  We will create a new file as specified by parameter.
