@@ -30,6 +30,8 @@ Add following parameters:
 * onFileExist- parameter to control what to do if a file already exists.  Default is overwrite.
     * "overwrite" - overwrite file
     * "move" - move file to another directory as specified by "moveToDirFileExist" parameter.
+   ** Java operators support Custom literals in 3.2.2 BETA, so ideally this would a custom literal parameter instead of a rstring parameter.**
+   ** Is this parameter only supported for the single file case **
 * moveToDirOnFileExist: dir to move the file to, if onFileExist parameter is set to move the file to another directory:  This parameter must be set of onFileExist is set to move.
 
 With this approach, the user will get the following behavior:
