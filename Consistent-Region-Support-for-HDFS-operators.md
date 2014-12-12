@@ -36,3 +36,19 @@ With this approach, the user will get the following behavior:
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
 * If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will simply write the tuples out to the same file.  As a result, duplicated tuples can be resulted in the file.
 * If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, it checks if the file exists.  In this case, the file will exist, and we will move it to a location as specified by the user.  We will create a new file as specified by parameter.
+
+## Case 2:  Dynamic Filename
+
+In the second case, the filename can be generated dynamically using a combination of these variables:
+* %HOST The host that is running the processing element (PE) of this operator.
+* %FILENUM The file number, which starts at 0 and counts up as a new file is created for writing.
+* %PROCID The process ID of the processing element.
+* %PEID The processing element ID.
+* %PELAUNCHNUM The PE launch count.
+* %TIME The time when the file is created. If the timeFormat parameter is not specified, the default time format is yyyyMMdd_HHmmss.
+
+To support this case, we need to do the following:
+* On Init:  The operator regenerates the filename to be used for writing.  If file exists, overwrite or move file as specified by parameter.
+* On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
+* On Checkpoint:  **The operator saves the current file number.**
+* On Reset: The operator does not need to do anything
