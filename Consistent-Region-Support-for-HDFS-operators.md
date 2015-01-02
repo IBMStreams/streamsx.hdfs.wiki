@@ -34,7 +34,7 @@ At the most basic level, HDFS2FileSink only needs a file with a static filename.
 
 * On ResetToInit: The operator closes the current file, and restores the operator back to its initialization state.  A new file will be opened (based on init state).  The file will be opened in overwrite mode, and existing content in the file will be overwritten.
 
-The general idea is that files will be opened in append mode if the operator is reset.  All other files will be opened in overwritten mode.
+The general idea is that files will be opened in append mode if the operator is reset.  All other files will be opened in overwrite mode.
 
 <Removed parameters to be added as we now get append to work>
 
