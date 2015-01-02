@@ -27,8 +27,11 @@ At the most basic level, HDFS2FileSink only needs a file with a static filename.
     On initialize, the operator checks if it is restsarting in a consistent region.  If the operator is restarting, the operator discards tuples until reset is called.  On reset, the operator opens the file again in append mode and continues writing.  This ensures that data already stored in the file will not be overwritten.
 
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
+
 * On Checkpoint:  The operator saves the current filename, # of tuples written to file, file size as known by the operator and fileNum.
+
 * On Reset: The operator opens the file as saved in the checkpoint.  The file will be opened in append mode.  The operator reset the states of its HdfsFile object (internal object for storing state of the file as known to the operator).  States of file includes: filename, tupleCnt and size.  
+
 * On ResetToInit: The operator closes the current file, and restores the operator back to its initialization state.  A new file will be opened (based on init state).  The file will be opened in overwrite mode, and existing content in the file will be overwritten.
 
 The general idea is that files will be opened in append mode if the operator is reset.  All other files will be opened in overwritten mode.
