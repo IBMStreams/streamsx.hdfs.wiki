@@ -57,7 +57,7 @@ To support this case, we need to do the following:
 * On Init:  The operator regenerates the filename to be used for writing.  The file is opened in overwrite mode.
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
 * On Checkpoint:  The operator saves the current filename, tupleCount, fileSize, and fileNum to checkpoint.  
-* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  The file is opened in append mode.  When the next tuple comes in, the operator opens the file and start appending to the file stored in checkpoint.  Operator restores fileNum value from checkpoint.
+* On Reset: The operator closes the current file and opens the file from checkpoint in append mode.  When the next tuple comes in, the operator writes tuple to the file in append mode.  Operator restores fileNum value from checkpoint.
 
 With this approach, the user will get the following behavior:
 
