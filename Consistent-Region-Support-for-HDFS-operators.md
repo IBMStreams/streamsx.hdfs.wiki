@@ -24,7 +24,7 @@ At the most basic level, HDFS2FileSink only needs a file with a static filename.
 
 * On Init:  The operator creates the file.  The operator does not actually create the file on init.  It simply creates a handle.  The operator will open and write to file when it receives tuples on #process method.
 
-    On initialize, the operator checks if it is restsarting in a consistent region.  If the operator is restarting, the operator discards tuples until reset is called.  On reset, the operator opens the file again in append mode an continue writing.  This ensures that data already stored in the file will not be overwritten.
+    On initialize, the operator checks if it is restsarting in a consistent region.  If the operator is restarting, the operator discards tuples until reset is called.  On reset, the operator opens the file again in append mode and continues writing.  This ensures that data already stored in the file will not be overwritten.
 
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
 * On Checkpoint:  The operator saves the current filename, # of tuples written to file, file size as known by the operator and fileNum.
