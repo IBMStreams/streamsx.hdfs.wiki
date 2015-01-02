@@ -69,7 +69,7 @@ With this approach, the user will get the following behavior:
 
 * If the HDFS2FileSink operator crashes, the operator will be restarted. On initialize.  On initialization, we detect if the operator is restarting in a consistent region.  Tuples between allPortsReady and reset will be discarded.  When reset is called, we open the file from checkpoint in append mode, and will start appending tuples to the file.
 
-* When a new file is needed based, a new file name will be generated as usual.  The file will be opened in overwritten mode.
+* When a new file is needed, a new file name will be generated as usual.  The file will be opened in overwrite mode.
 
 * We guaranteed that tuples will be written to a file at least once.  We do not guaranteed that the tuples will be written to the same file as if there has been no failures.
 
