@@ -65,7 +65,7 @@ With this approach, the user will get the following behavior:
 
 * If an upstream operator crash, the reset method is called. On reset, we will reopen files that are stored in the checkpoint.  File is opened in append mode, so content will be appended to the file. If close modes like tuplesPerFile, bytesPerFile are specified, the tuple count and file size information is restored from the checkpoint.  This ensures that tuples meant to be written to the file continues to be written same file. 
 
-If close mode is set to timePerFile, the timer will be reset to 0.  
+    If close mode is set to timePerFile, the timer will be reset to 0.  
 
 * If the HDFS2FileSink operator crashes, the operator will be restarted. On initialize.  On initialization, we detect if the operator is restarting in a consistent region.  Tuples between allPortsReady and reset will be discarded.  When reset is called, we open the file from checkpoint in append mode, and will start appending tuples to the file.
 
