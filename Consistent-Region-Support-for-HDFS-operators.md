@@ -2,7 +2,8 @@
 
 HDFS file system has the following limitations when writing files:
 * Random write access not supported - this causes challenges with resetting the operator as we cannot randomly move the file pointer back to a checkpoint location.
-* Append - in our experiments in supporting append with file write, this feature still seems somewhat unstable.  I was not able to get it to run without modifying file replication count.  In my opinion, we should not be in the business of changing this file setting.  But if the cluster is not set up correctly, append feature does not work.
+
+* Append - for append to work on a very small cluster (< 3 hosts), we need to configure the file replication count to 0 for append to work properly.
 
 The danger with HDFS2FileSink with consistent region is that because we cannot append to a file, if we reopen the same file for writing, we end up overwriting data that has been stored in the file.
 
@@ -21,26 +22,17 @@ At the most basic level, HDFS2FileSink only needs a file with a static filename.
 }
 ```
 
-* On Init:  The operator checks if the file to be opened exists.  If the file already exists, the operator move existing file to another directory or rename the file.  The operator will create the file with the name from the parameter.
+* On Init:  The operator creates the file.  The operator does not actually create the file on init.  It simply creates a handle.  The operator will open and write to file when it receives tuples on #process method.
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
-* On Checkpoint:  The operator does not need to do anything.
-* On Reset: The operator does not need to do anything
+* On Checkpoint:  The operator saves the current filename, # of tuples written to file, file size as known by the operator.
+* On Reset: The operator opens the file as saved in the checkpoint.  The file will be opened in append mode.  The operator reset the states of its HdfsFile object (internal object for storing state of the file as known to the operator).  States of file includes: filename, tupleCnt and size.  
 
-Add following parameters:
-* onFileExist- parameter to control what to do if a file already exists.  Default is overwrite.
-    * "overwrite" - overwrite file
-    * "move" - move file to another directory as specified by "moveToDirFileExist" parameter.
-  
->>>> Java operators support Custom literals in 3.2.2 BETA, so ideally this would a custom literal parameter instead of a rstring parameter.
-  
->>>> Is this parameter only supported for the single file case?
-
-* moveToDirOnFileExist: dir to move the file to, if onFileExist parameter is set to move the file to another directory:  This parameter must be set of onFileExist is set to move.
+<Removed parameters to be added as we now get append to work>
 
 With this approach, the user will get the following behavior:
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
-* If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will simply write the tuples out to the same file.  As a result, duplicated tuples can be resulted in the file.
-* If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, it checks if the file exists.  In this case, the file will exist, and we will move it to a location as specified by the user. In the case of reset, we may have to append an unique identifier like pe launch count, timestamp to the file before we move it.  The concern is that if the operator crash quickly multiple times, we may end up overwriting the files that have been moved if the same name is used. We will create a new file as specified by parameter.
+* If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will continue writing to the file in append mode.
+* If the HDFS2FileSink operator crashes, the operator will be restarted.  On initialize, the operator checks if it is restsarting in a consistent region.  If the operator is restarting, the operator discards tuples until reset is called.  On reset, the operator opens the file again in append mode an continue writing.  This ensures that data already stored in the file will not be overwritten.
 
 ## Case 2:  Dynamic Filename
 
@@ -53,26 +45,31 @@ In the second case, the filename can be generated dynamically using a combinatio
 * %TIME The time when the file is created. If the timeFormat parameter is not specified, the default time format is yyyyMMdd_HHmmss.
 
 To support this case, we need to do the following:
-* On Init:  The operator regenerates the filename to be used for writing.  If file exists, overwrite or move file as specified by parameter.
+* On Init:  The operator regenerates the filename to be used for writing.  The file is opened in overwrite mode.
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
-* On Checkpoint:  The operator saves the current filename to checkpoint.  It also saves the current filenum value to checkpoint.
-* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  It checks if the filename with checkpoint exists, if so, copy and move to another directory.  The operator creates the file with filename from checkpoint.  When the next tuple comes in, the operator opens the file and start writing.  Operator restores fileNum value from checkpoint.
+* On Checkpoint:  The operator saves the current filename, tupleCount, fileSize, and fileNum to checkpoint.  
+* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  The file is opened in append mode.  When the next tuple comes in, the operator opens the file and start appending to the file stored in checkpoint.  Operator restores fileNum value from checkpoint.
 
 With this approach, the user will get the following behavior:
 
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.
-* If an upstream operator crash, the reset method is called. On reset, we will reopen files that are stored in the checkpoint.  If file already exist, we will move the file to a user-defined location to avoid losing data from these files.  If close modes like tuplesPerFile, bytesPerFile, timePerFile are set, these counters are reset to 0, and we will start over as we are writing the file from scratch.
-* If the HDFS2FileSink operator crashes, the operator will be restarted. On initialize, it checks if the file exists. In this case, the file will exist, and we will move it to a location as specified by the user. We will create a new file as specified by parameter.
-* In this case, we guaranteed that tuples will be written to a file at least once.  We do not guaranteed that the tuples will be written to the same file as if there has been no failures.
+
+* If an upstream operator crash, the reset method is called. On reset, we will reopen files that are stored in the checkpoint.  File is opened in append mode, so content will be appended to the file. If close modes like tuplesPerFile, bytesPerFile are specified, the tuple count and file size information is restored from the checkpoint.  This ensures that tuples meant to be written to the file continues to be written same file. 
+
+If close mode is set to timePerFile, the timer will be reset to 0.  
+
+* If the HDFS2FileSink operator crashes, the operator will be restarted. On initialize.  On initialization, we detect if the operator is restarting in a consistent region.  If the operator is restarting, and reset has not been called, tuples received will be discarded.  When reset is called, we open the file from checkpoint in append mode, and will start appending tuples to the file.
+
+* We guaranteed that tuples will be written to a file at least once.  We do not guaranteed that the tuples will be written to the same file as if there has been no failures.
 
 ## Case 3:  Filename coming from input tuple
 
 HDFS2FileSink operator also allows user to provide filename as an input attribute.  The current behavior is that if the filename has changed from the one we are writing to, we will close the current file, create file as specified by the input attribute.  If file already exists, the file will be overwritten.
 
 To support this case, we need to do the following (same as case 2):
-* On Init:  The operator regenerates the filename to be used for writing.  If file exists, overwrite or move file as specified by parameter.
+* On Init:  The operator regenerates the filename to be used for writing.  The file is opened in overwrite mode.
 * On Drain: The operator will flush all tuples stored in its internal buffer to the HDFS file system.  The operator will not close the file.  
-* On Checkpoint:  The operator saves the current filename to checkpoint.  It also saves the current filenum value to checkpoint.
-* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  It checks if the filename with checkpoint exists, if so, copy and move to another directory.  The operator creates the file with filename from checkpoint.  When the next tuple comes in, the operator opens the file and start writing.  Operator restores fileNum value from checkpoint.
+* On Checkpoint:  The operator saves the current filename, tupleCount, fileSize, and fileNum to checkpoint.  
+* On Reset: The operator checks if the filename has changed.  If the filename has changed, close the current file.  The file is opened in append mode.  When the next tuple comes in, the operator opens the file and start appending to the file stored in checkpoint.  Operator restores fileNum value from checkpoint.
 
-In addition, we need to look at this code again and support the onFileExist and moveToDirOnFileExist parameters with this feature.  We do not want to overwrite files without user's permission.
+There is an existing request to support append mode for this case. i.e when we open a file with the filename from input attribute, open the file in append mode, so customer can write to multiple files.  This feature is not targeted for 3.2.2 at the moment even though we get append working.
