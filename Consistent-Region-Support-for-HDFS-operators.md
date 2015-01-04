@@ -5,7 +5,7 @@ HDFS file system has the following limitations when writing files:
 
 * Append - for append to work on a very small cluster (< 3 hosts), we need to configure the file replication count to 1 for append to work properly.
 
-    * We need to set a bigger cluster to test if append works in default configurations.
+    * We need to set up a bigger cluster to test if append works in default configurations.
 
 ## Goals
 Due to the limitations with HDFS write, our goal for consistent region is to achieve at least once processing, where we allow for duplicated tuples to be written in the file.  We do not want to accidentally overwrite data that is already written to the file system.
