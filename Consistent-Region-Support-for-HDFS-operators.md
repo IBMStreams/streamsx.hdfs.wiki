@@ -3,7 +3,7 @@
 HDFS file system has the following limitations when writing files:
 * Random write access not supported - this causes challenges with resetting the operator as we cannot randomly move the file pointer back to a checkpoint location.
 
-* Append - for append to work on a very small cluster (< 3 hosts), we need to configure the file replication count to 0 for append to work properly.
+* Append - for append to work on a very small cluster (< 3 hosts), we need to configure the file replication count to 1 for append to work properly.
 
     * We need to set a bigger cluster to test if append works in default configurations.
 
