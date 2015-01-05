@@ -80,3 +80,9 @@ HDFS2FileSink operator also allows user to provide filename as an input attribut
 To support this case, we follow the same design for Case 2.
 
 There is an existing request to support append mode for this case. i.e when we open a file with the filename from input attribute, open the file in append mode, so customer can write to multiple files.  This feature is not targeted for 3.2.2 at the moment even though we get append working.
+
+# HDFS2FileSource
+
+HDFS supports random read.  With the HDFS FileSystem API and resulting input stream API, one can determine where we are when we are reading a file.
+
+To support consistent region with HDFS2FileSource, the operator needs to be able 
