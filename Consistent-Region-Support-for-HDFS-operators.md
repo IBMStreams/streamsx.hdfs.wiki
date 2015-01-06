@@ -123,6 +123,10 @@ In this mode, the HDFS2FileSource operator cannot be at the start of the consist
 
 * on process(tuple):  when a tuple is received, we get the filename from the tuple.  At this point, we open the file for reading.  We do not need to acquire the consistent region permit before we submit as the permit is already acquired before the process method is called.  What this means is that we will not allow the application to drain until we have finished processing the entire file.
 
+    ** An alternative is to spawn off a background thread to read the file and return right away.
+    ** Disadvantage here is that the operator may spawn off many threads, and we can start processing multiple files at the same time.  To properly do this, we need to set up thread pools to limit the number of threads the operator can spawn off.
+    ** The advantage with this approach is that it allows the application to establish consistent state before the entire file is read.  This can be beneficial if the file being read is big.  (HDFS encourages big files.  Many small files are not recommended.)
+
 * On drain:  no work to be done as there is no buffer with the operator
 
 * On checkpoint:  the operator saves the current filename and position of the file cursor
