@@ -85,7 +85,7 @@ There is an existing request to support append mode for this case. i.e when we o
 
 HDFS supports random read.  With the HDFS FileSystem API and resulting input stream API, one can determine the position of the file pointer and reset it back when the file is opened again.
 
-Case 1:  One file, no input port
+##Case 1:  One file, no input port
 
 In this case, the user provides a filename as a parameter.  The operator opens this file and read it line by line (in txt mode), or as blob (in binary mode).
 
@@ -111,6 +111,22 @@ With this approach, the user will get the following behavior:
 * For operator-driven mode, a drain will be performed when the operator has finished reading the file.  If the application fails during the read of the file, the file will be re-read from the beginning.
 * For periodic mode, drains will be performed based on the consistent region periodic settings.  Multiple consistent states could have been established before the operator has finished reading the entire file.  If the application fails during the read of the file, the file will be re-read from the end of the last good state (i.e. last checkpoint.)
 
-Case 2:  Multiple files, with input port
+##Case 2:  Multiple files, with input port
 
 In this mode, the operator gets the filename of the file to read from input tuples.  On each tuple, the operator opens the file, read the entire file.  Tuples are handled sequentially.  i.e. we will finish reading the file before the next tuple is processed and the next file is read.
+
+In this mode, the HDFS2FileSource operator cannot be at the start of the consistent region. But it can participate in a consistent region.
+
+* On Init:  set up the HDFS client, do not create process thread
+
+* On allPortsReady:  there is no process thread to start.
+
+* on process(tuple):  when a tuple is received, we get the filename from the tuple.  At this point, we open the file for reading.  We do not need to acquire the consistent region permit before we submit as the permit is already acquired before the process method is called.  What this means is that we will not allow the application to drain until we have finished processing the entire file.
+
+* On drain:  no work to be done as there is no buffer with the operator
+
+* On checkpoint:  the operator saves the current filename and position of the file cursor
+
+* On reset:  the operator reads the current filename and file cursor location.  The operator closes the current file.  The operator opens the file from the checkpoint and position the cursor back to that position.
+
+* On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
