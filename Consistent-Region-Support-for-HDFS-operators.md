@@ -91,16 +91,26 @@ In this case, the user provides a filename as a parameter.  The operator opens t
 
 If the operator has no input port, the operator can be at the start of a consistent region.  The operator will support both periodic and operator-driver modes.
 
-On Init:  set up the HDFS client, and create process thread object.  The thread is not started at this point.
+* On Init:  set up the HDFS client, and create process thread object.  The thread is not started at this point.
 
-On allPortsReady:  the process thread is started and we start reading the file.
+* On allPortsReady:  the process thread is started and we start reading the file.
 
-On ProcessFile:  The operator acquires the consistent region permit before submitting each tuple.  After the operator has finished processing the file, the operator will establish a consistent cut.  It is up to the runtime to determine when it is the best time to establish the cut.  (For operator-driver, I expect this to be immediate.  For periodic, the runtiime determines when it is a good time to establish the cut.)
+* On ProcessFile:  The operator acquires the consistent region permit before submitting each tuple.  After the operator has finished processing the file, the operator will establish a consistent cut.  It is up to the runtime to determine when it is the best time to establish the cut.  (For operator-driver, I expect this to be immediate.  For periodic, the runtime determines when it is a good time to establish the cut.)
 
-On drain:  no work to be done as there is no buffer with the operator
+* On drain:  no work to be done as there is no buffer with the operator
 
-On checkpoint:  the operator saves the current filename and position of the file cursor
+* On checkpoint:  the operator saves the current filename and position of the file cursor
 
-On reset:  the operator reads the current filename and file cursor location.  The operator closes the current file.  The operator opens the file from the checkpoint and position the cursor back to that position.
+* On reset:  the operator reads the current filename and file cursor location.  The operator closes the current file.  The operator opens the file from the checkpoint and position the cursor back to that position.
 
-On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
+* On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
+
+With this approach, the user will get the following behavior:
+
+* User can use both periodic or operator driven mode.  
+* For operator-driven mode, a drain will be performed when the operator has finished reading the file.  If the application fails during the read of the file, the file will be re-read from the beginning.
+* For periodic mode, drains will be performed based on the consistent region periodic settings.  Multiple consistent states could have been established before the operator has finished reading the entire file.  If the application fails during the read of the file, the file will be re-read from the end of the last good state (i.e. last checkpoint.)
+
+Case 2:  Multiple files, with input port
+
+In this mode, the operator gets the filename of the file to read from input tuples.  On each tuple, the operator opens the file, read the entire file.  Tuples are handled sequentially.  i.e. we will finish reading the file before the next tuple is processed and the next file is read.
