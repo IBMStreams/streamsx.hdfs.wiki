@@ -83,6 +83,24 @@ There is an existing request to support append mode for this case. i.e when we o
 
 # HDFS2FileSource
 
-HDFS supports random read.  With the HDFS FileSystem API and resulting input stream API, one can determine where we are when we are reading a file.
+HDFS supports random read.  With the HDFS FileSystem API and resulting input stream API, one can determine the position of the file pointer and reset it back when the file is opened again.
 
-To support consistent region with HDFS2FileSource, the operator needs to be able 
+Case 1:  One file, no input port
+
+In this case, the user provides a filename as a parameter.  The operator opens this file and read it line by line (in txt mode), or as blob (in binary mode).
+
+If the operator has no input port, the operator can be at the start of a consistent region.  The operator will support both periodic and operator-driver modes.
+
+On Init:  set up the HDFS client, and create process thread object.  The thread is not started at this point.
+
+On allPortsReady:  the process thread is started and we start reading the file.
+
+On ProcessFile:  The operator acquires the consistent region permit before submitting each tuple.  After the operator has finished processing the file, the operator will establish a consistent cut.  It is up to the runtime to determine when it is the best time to establish the cut.  (For operator-driver, I expect this to be immediate.  For periodic, the runtiime determines when it is a good time to establish the cut.)
+
+On drain:  no work to be done as there is no buffer with the operator
+
+On checkpoint:  the operator saves the current filename and position of the file cursor
+
+On reset:  the operator reads the current filename and file cursor location.  The operator closes the current file.  The operator opens the file from the checkpoint and position the cursor back to that position.
+
+On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
