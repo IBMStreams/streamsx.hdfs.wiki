@@ -126,11 +126,16 @@ In this mode, the HDFS2FileSource operator cannot be at the start of the consist
     * An alternative is to spawn off a background thread to read the file and return right away.
     * Disadvantage here is that the operator may spawn off many threads, and we can start processing multiple files at the same time.  To properly do this, we need to set up thread pools to limit the number of threads the operator can spawn off.
     * The advantage with this approach is that it allows the application to establish consistent state before the entire file is read.  This can be beneficial if the file being read is big.  (HDFS encourages big files.  Many small files are not recommended.)
+    * Not taking this approach at the moment to reduce complexity of design
 
 * On drain:  no work to be done as there is no buffer with the operator
 
-* On checkpoint:  the operator saves the current filename and position of the file cursor
+* On checkpoint:  in this mode, the operator does not need to save anything to the checkpoint
 
-* On reset:  the operator reads the current filename and file cursor location.  The operator closes the current file.  The operator opens the file from the checkpoint and position the cursor back to that position.
+* On reset:  close the current file.  Do not need to spawn off a thread to process a new file, as we expect tuples to be replayed and we will read a file from checkpoint at that time.
 
-* On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
+* On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator does not need to open any file, as we expect tuples to be replayed, and we will read a file from checkpoint at that time.
+
+With this approach, the user will get the following behavior:
+* A consistent state can only be established after a file is fully read.
+* If an application failure occurs, the operator depend on tuples to be replayed, and we will re-read the file from the beginning.
