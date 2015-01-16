@@ -153,12 +153,12 @@ In this case, the directory scan has the following logic:
 
 1. In the next scan, the operator gets all files again.  For each file that is newer than the latest timestamp, the operator submits the filename.  All other files are ignored.
 
-Issues with consistent region
+###Issues with consistent region
 * Because the files are processed in no specific order, even if we remember the latest timestamp.. there is no guaranteed that the time stamp we gather is the latest of all files that we have found.  As a result, checkpointing and resetting the latestTimestamp field is not sufficient to support consistent region.
 * An alternative is to save every files we have seen into the checkpoint, and in subsequent scans, submit files that we have not seen.  Based on our understand of client applications, client can have hundreds of thousands of files in the directory.  This essentially means we keep track of all files on the file system, and can take a lot of memory.. with no longical point for clean up.
 * We can checkpoint and reset scan time, but that will force files that have already been successfully processed to be processed again.  We want to try to get to exactly once processing.
 
-To support consistent region, the core logic of directory scan needs to be re-designed as follows:
+###To support consistent region, the core logic of directory scan needs to be re-designed as follows:
 
 1.  Periodically, the operator scans the directory and find all files.
 
@@ -222,4 +222,53 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
     * Then file {F, G, H, I, J} will be submitted.
     
+### Supporting Consistent Region
 
+To support consistent region with this new logic, we will do the following
+* Operator can be at start of consistent region, we provide support for both periodic and operator driven mode.
+* If operator driven, a consistent state will be made after every tuple is submitted - allowing a consistent state to be established after a file is fully processed.
+* If periodic, then a consistent state will be made based on the periodic setting.
+
+* On Checkpoint:  the operator will save 
+    * the latestFileTimstamp - this is the timestamp of the file that was last submitted.  
+    * the name of the file that was last submitted
+
+* On Reset:  the operator restores:
+    * the latestFileTimestamp
+    * the name of the file that was last submitted
+
+    * After the states a restored, in a subsequent scan, the scan will find all files that are newer than the last submitted file, and submit the filename.
+
+    * e.g.  For our example, if the following happens:
+
+        `E   ts:  1000`
+
+        `C   ts:  2000`
+
+        `A   ts:  3000 -> checkpoint`
+
+        `B   ts:  4000  -> process, but no checkpoint yet`
+
+        `D   ts:  5000 -> crashed while processing D`
+
+        `G   ts:  6000`
+
+        `H   ts:  6000`
+
+        `F   ts:  6000`
+
+        `I   ts:  7000`
+
+        `J   ts:  8000`
+
+    * The operator will replay tuples {B, D, G, H, I, J}
+
+* On ResetToInit:  the operator sets:
+   * the latestFileTimestamp = 0
+   * name of last submitted file = null
+
+With this design, the user will get the following behavior:
+* Operator can be at start of consistent region, we provide support for both periodic and operator driven mode.
+* If operator driven, a consistent state will be made after every tuple is submitted - allowing a consistent state to be established after a file is fully processed.
+* If periodic, then a consistent state will be made based on the periodic setting.
+* Upon application failure, the operator will re-submit filenames for files that are newer than the last submitted file.
