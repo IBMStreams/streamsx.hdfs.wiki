@@ -144,6 +144,7 @@ With this approach, the user will get the following behavior:
 
 ## Case 1:  Directory is specified as a parameter
 In this case, the directory scan has the following logic:
+
 1. After allPortsReady, the oprerator starts up a processing thread
 
 1. In the processing thread, the operator scans the directory for all files.  Files are returned in no specific order.
