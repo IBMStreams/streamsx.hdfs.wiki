@@ -186,7 +186,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
         `B   ts:  4000`
 
-        `D   ts:  5000    `
+        `D   ts:  5000`
 
 1.  For each file, when we submit the filename, we remember two things:
 
@@ -198,4 +198,28 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
 1.  On subsequent scan, we will process the files in the order of modification time.  If a file's modification is newer than the "newest modification time" from the last scan, the filename will be submitted.  Otherwise, the file will be ignored.
 
+    * e.g.  If the next scan comes back with the following files:
+
+        `E   ts:  1000`
+
+        `C   ts:  2000`
+
+        `A   ts:  3000`
+
+        `B   ts:  4000`
+
+        `D   ts:  5000`
+
+        `F   ts:  6000`
+
+        `G   ts:  6000`
+
+        `H   ts:  6000`
+
+        `I   ts:  7000`
+
+        `J   ts:  8000`
+
+    * Then file {F, G, H, I, J} will be submitted.
+    
 
