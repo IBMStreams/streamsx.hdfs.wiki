@@ -193,10 +193,10 @@ In this case, the directory scan has the following logic:
     * file modification time
     * filename
     * With this example, if we get to the end of the list:
-        * latest timestamp = 5000
-        * filename = D
+        * lastSubmittedTs = 5000
+        * lastSubmittedFile = D
 
-1.  On subsequent scan, we will process the files in the order of modification time.  If a file's modification is newer than the "newest modification time" from the last scan, the filename will be submitted.  Otherwise, the file will be ignored.
+1.  On subsequent scan, we will process the files in the order of modification time.  If a file's modification is newer than the lastSubmittedTs from the last scan, the filename will be submitted.  Otherwise, the file will be ignored.
 
     * e.g.  If the next scan comes back with the following files:
 
@@ -230,12 +230,12 @@ To support consistent region with this new logic, we will do the following
 * If periodic, then a consistent state will be made based on the periodic setting.
 
 * On Checkpoint:  the operator will save 
-    * the latestFileTimstamp - this is the timestamp of the file that was last submitted.  
-    * the name of the file that was last submitted
+    * lastSubmittedTs- this is the timestamp of the file that was last submitted.  
+    * lastSubmittedFile - the name of the file that was last submitted
 
 * On Reset:  the operator restores:
-    * the latestFileTimestamp
-    * the name of the file that was last submitted
+    * lastSubmittedTs
+    * lastSubmittedFile 
 
     * After the states a restored, in a subsequent scan, the scan will find all files that are newer than the last submitted file, and submit the filename.
 
@@ -264,8 +264,8 @@ To support consistent region with this new logic, we will do the following
     * The operator will replay tuples {B, D, G, H, I, J}
 
 * On ResetToInit:  the operator sets:
-   * the latestFileTimestamp = 0
-   * name of last submitted file = null
+   * lastSubmittedTs = 0
+   * lastSubmittedFile = null
 
 With this design, the user will get the following behavior:
 * Operator can be at start of consistent region, we provide support for both periodic and operator driven mode.
@@ -324,8 +324,8 @@ To get around this problem, we modify the design a little bit.
     * file modification time
     * filename
     * With this example, if we get to the end of the list:
-        * latest timestamp = 5000
-        * filename = D
+        * lastSubmittedTs = 5000
+        * lastSubmittedFile = D
 
 1.  On subsequent scan, we will process the files in the order of modification time.  
 
@@ -345,7 +345,7 @@ To get around this problem, we modify the design a little bit.
 
         `G   ts:  6000 -> Let's say this is the current file`
 
-        `H   ts:  6000 -> We look ahead, and find a file with same ts`
+        `H   ts:  6000 -> We look ahead, and find H file with same ts`
 
         `F   ts:  6000 -> we collect all files with same timestamp -> {G, H, F}`
 
@@ -365,9 +365,9 @@ To get around this problem, we modify the design a little bit.
 
 1.  We process the files with same timestamp in alphabetical order.
 
-1.  In this design, if the operator encounters a file that is newer than the "newest submitted file from last scan", we will always submit the tuple.
+1.  In this design, if the operator encounters a file that is newer than the lastSubmittedTs from last scan, we will always submit the tuple.
 
-1.  If the operator encounters a file, whose timestamp is the same as the "newest submitted file from last scan", we will only submit tuple if the filename is > the filename of the last submitted file.
+1.  If the operator encounters a file, whose timestamp is the same as the lastSubmittedTs from last scan, we will only submit tuple if the filename is > lastSubmittedFile (this is the actual name of file).
 
 1.  For our example,  we process files in the following order - notice that the filename changes order...
 
@@ -395,6 +395,6 @@ When an application failure happens:
 
 * checkpoint has F, TS=6000
 
-* reset will reset with lastSubmittedFilename=F, lastSubmittedTs=6000
+* reset will reset with lastSubmittedFile=F, lastSubmittedTs=6000
 
-* on subsequent reset, the operator will see the files {F, G, H}, having the same timestamp as lastSubmittedTs.  In this case, the operator will only submit tuples {G, H} and will not replay F again.
+* on subsequent scan, the operator will see the files {F, G, H}, having the same timestamp as lastSubmittedTs.  In this case, the operator will only submit tuples {G, H} and will not replay {F} again.
