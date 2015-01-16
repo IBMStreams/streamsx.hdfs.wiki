@@ -75,6 +75,8 @@ With this approach, the user will get the following behavior:
 
 * We guaranteed that tuples will be written to a file at least once.  We do not guaranteed that the tuples will be written to the same file as if there has been no failures.
 
+* HDFS2FileSink can have an optional output port that provides the filename and filesize.  The tuple is submitted when the file is closed.  On reset, we have to close the file and reopen a file in append mode.  Since we cannot submit tuples during reset, we must defer that submission when tuples are allow to flow again.  The end result is that we cannot guaranteed that this tuple will not be lost, if multiple resets / failures occur.  
+
 ## Case 3:  Filename coming from input tuple
 
 HDFS2FileSink operator also allows user to provide filename as an input attribute.  The current behavior is that if the filename has changed from the one we are writing to, we will close the current file, create file as specified by the input attribute.  If file already exists, the file will be overwritten.
