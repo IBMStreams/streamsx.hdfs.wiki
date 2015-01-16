@@ -150,10 +150,39 @@ In this case, the directory scan has the following logic:
 
 1. The operator goes through all files, every time a new file is submitted, it updates a field called latestTimestamp.
 
-1. In the next scan, the operator gets all files again.  For each file that is newer that the latest timestamp, the operator submits the filename.  All other files are ignored.
+1. In the next scan, the operator gets all files again.  For each file that is newer than the latest timestamp, the operator submits the filename.  All other files are ignored.
 
 Issues with consistent region
 * Because the files are processed in no specific order, even if we remember the latest timestamp.. there is no guaranteed that the time stamp we gather is the latest of all files that we have found.  As a result, checkpointing and resetting the latestTimestamp field is not sufficient to support consistent region.
 * An alternative is to save every files we have seen into the checkpoint, and in subsequent scans, submit files that we have not seen.  Based on our understand of client applications, client can have hundreds of thousands of files in the directory.  This essentially means we keep track of all files on the file system, and can take a lot of memory.. with no longical point for clean up.
 * We can checkpoint and reset scan time, but that will force files that have already been successfully processed to be processed again.  We want to try to get to exactly once processing.
+
+To support consistent region, the core logic of directory scan needs to be re-designed as follows:
+1.  Periodically, the operator scans the directory and find all files.
+
+    * e.g. For example, we find the following files
+        E   ts:  1000
+        A   ts:  3000
+        C   ts:  2000
+        B   ts:  4000
+        D   ts:  5000       
+
+1.  Sort the files by modification time, so files can be processed in the order of oldest to newest.
+
+    * e.g. For example, List will be sorted as
+        E   ts:  1000       
+        C   ts:  2000
+        A   ts:  3000
+        B   ts:  4000
+        D   ts:  5000    
+
+1.  For each file, when we submit the filename, we remember two things:
+    * file modification time
+    * filename
+    * With this example, if we get to the end of the list:
+        * latest timestamp = 5000
+        * filename = D
+
+1.  On subsequent scan, we will process the files in the order of modification time.  If a file's modification is newer than the "newest modification time" from the last scan, the filename will be submitted.  Otherwise, the file will be ignored.
+
 
