@@ -165,9 +165,13 @@ To support consistent region, the core logic of directory scan needs to be re-de
     * e.g. For example, we find the following files
 
 `        E   ts:  1000`
+
         `A   ts:  3000`
+
         `C   ts:  2000`
+
         `B   ts:  4000`
+
         `D   ts:  5000       `
 
 1.  Sort the files by modification time, so files can be processed in the order of oldest to newest.
@@ -175,9 +179,13 @@ To support consistent region, the core logic of directory scan needs to be re-de
     * e.g. For example, List will be sorted as
 
 `        E   ts:  1000       `
+
         `C   ts:  2000`
+
         `A   ts:  3000`
+
         `B   ts:  4000`
+
         `D   ts:  5000    `
 
 1.  For each file, when we submit the filename, we remember two things:
