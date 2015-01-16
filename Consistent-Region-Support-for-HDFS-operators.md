@@ -276,7 +276,7 @@ With this design, the user will get the following behavior:
 * Operator can be at start of consistent region, we provide support for both periodic and operator driven mode.
 * If operator driven, a consistent state will be made after every tuple is submitted - allowing a consistent state to be established after a file is fully processed.
 * If periodic, then a consistent state will be made based on the periodic setting.
-* Upon application failure, the operator will re-submit filenames for files that are newer than the last submitted file.
+* Upon application failure, the operator will re-submit filenames for files that are newer than the last submitted file from checkpoint.
 
 ### Files with Same Timestamps
 This design works if all files have different timesamps.  This design breaks down, when multiple files share the same timestamps as follows:
