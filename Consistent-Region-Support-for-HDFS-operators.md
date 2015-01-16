@@ -398,3 +398,9 @@ When an application failure happens:
 * reset will reset with lastSubmittedFile=F, lastSubmittedTs=6000
 
 * on subsequent scan, the operator will see the files {F, G, H}, having the same timestamp as lastSubmittedTs.  In this case, the operator will only submit tuples {G, H} and will not replay {F} again.
+
+Case 2:  Directory name from input stream
+
+The operator allows user to change directory to scan via an input port.  At this time, I am treating this as a control input port and will not support this.
+
+The user will get an ERROR message if we detect that HDFS2DirectoryScan has an input port and is in a consistent region.  The reason for an error message here is that the threading model for the directory scan is complex.  I am not confident at this time that we can tolerate having the directory input from an input stream.  Concerns are that it may cause deadlocks due to the various locks that the operator has to manage.
