@@ -159,6 +159,7 @@ Issues with consistent region
 * We can checkpoint and reset scan time, but that will force files that have already been successfully processed to be processed again.  We want to try to get to exactly once processing.
 
 To support consistent region, the core logic of directory scan needs to be re-designed as follows:
+
 1.  Periodically, the operator scans the directory and find all files.
 
     * e.g. For example, we find the following files
