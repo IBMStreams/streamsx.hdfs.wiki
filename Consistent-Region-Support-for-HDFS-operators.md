@@ -163,6 +163,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
 1.  Periodically, the operator scans the directory and find all files.
 
     * e.g. For example, we find the following files
+
         E   ts:  1000
         A   ts:  3000
         C   ts:  2000
@@ -172,6 +173,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
 1.  Sort the files by modification time, so files can be processed in the order of oldest to newest.
 
     * e.g. For example, List will be sorted as
+
         E   ts:  1000       
         C   ts:  2000
         A   ts:  3000
@@ -179,6 +181,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
         D   ts:  5000    
 
 1.  For each file, when we submit the filename, we remember two things:
+
     * file modification time
     * filename
     * With this example, if we get to the end of the list:
