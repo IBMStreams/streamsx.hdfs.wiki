@@ -145,8 +145,11 @@ With this approach, the user will get the following behavior:
 ## Case 1:  Directory is specified as a parameter
 In this case, the directory scan has the following logic:
 1. After allPortsReady, the oprerator starts up a processing thread
+
 1. In the processing thread, the operator scans the directory for all files.  Files are returned in no specific order.
+
 1. The operator goes through all files, every time a new file is submitted, it updates a field called latestTimestamp.
+
 1. In the next scan, the operator gets all files again.  For each file that is newer that the latest timestamp, the operator submits the filename.  All other files are ignored.
 
 Issues with consistent region
