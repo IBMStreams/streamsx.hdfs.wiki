@@ -139,3 +139,18 @@ In this mode, the HDFS2FileSource operator cannot be at the start of the consist
 With this approach, the user will get the following behavior:
 * A consistent state can only be established after a file is fully read.
 * If an application failure occurs, the operator depend on tuples to be replayed, and we will re-read the file from the beginning.
+
+#HDFS2DirectoryScan
+
+## Case 1:  Directory is specified as a parameter
+In this case, the directory scan has the following logic:
+1. After allPortsReady, the oprerator starts up a processing thread
+1. In the processing thread, the operator scans the directory for all files.  Files are returned in no specific order.
+1. The operator goes through all files, every time a new file is submitted, it updates a field called latestTimestamp.
+1. In the next scan, the operator gets all files again.  For each file that is newer that the latest timestamp, the operator submits the filename.  All other files are ignored.
+
+Issues with consistent region
+* Because the files are processed in no specific order, even if we remember the latest timestamp.. there is no guaranteed that the time stamp we gather is the latest of all files that we have found.  As a result, checkpointing and resetting the latestTimestamp field is not sufficient to support consistent region.
+* An alternative is to save every files we have seen into the checkpoint, and in subsequent scans, submit files that we have not seen.  Based on our understand of client applications, client can have hundreds of thousands of files in the directory.  This essentially means we keep track of all files on the file system, and can take a lot of memory.. with no longical point for clean up.
+* We can checkpoint and reset scan time, but that will force files that have already been successfully processed to be processed again.  We want to try to get to exactly once processing.
+
