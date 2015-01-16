@@ -210,11 +210,11 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
         `D   ts:  5000`
 
-        `F   ts:  6000`
-
         `G   ts:  6000`
 
         `H   ts:  6000`
+
+        `F   ts:  6000`
 
         `I   ts:  7000`
 
