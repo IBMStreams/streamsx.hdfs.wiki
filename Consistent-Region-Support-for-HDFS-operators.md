@@ -399,7 +399,7 @@ When an application failure happens:
 
 * on subsequent scan, the operator will see the files {F, G, H}, having the same timestamp as lastSubmittedTs.  In this case, the operator will only submit tuples {G, H} and will not replay {F} again.
 
-Case 2:  Directory name from input stream
+## Case 2:  Directory name from input stream
 
 The operator allows user to change directory to scan via an input port.  At this time, I am treating this as a control input port and will not support this.
 
