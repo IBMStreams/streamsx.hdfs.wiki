@@ -162,7 +162,7 @@ In this case, the directory scan has the following logic:
 
 1.  Periodically, the operator scans the directory and find all files.
 
-    * e.g. For example, we find the following files
+    * e.g. For example, we find the following files (Alphabets are filenames, ts = timestamp)
 
         `E   ts:  1000`
 
@@ -272,3 +272,129 @@ With this design, the user will get the following behavior:
 * If operator driven, a consistent state will be made after every tuple is submitted - allowing a consistent state to be established after a file is fully processed.
 * If periodic, then a consistent state will be made based on the periodic setting.
 * Upon application failure, the operator will re-submit filenames for files that are newer than the last submitted file.
+
+This design works if all files have different timesamps.  This design breaks down, when multiple files share the same timestamps as follows:
+
+* e.g.  For our example, if the following happens:
+
+        `E   ts:  1000`
+
+        `C   ts:  2000`
+
+        `A   ts:  3000 -> checkpoint`
+
+        `B   ts:  4000 `
+
+        `D   ts:  5000 `
+
+        `G   ts:  6000 -> checkpoint`
+
+        `H   ts:  6000 -> Crashed while processing H`
+
+        `F   ts:  6000`
+
+        `I   ts:  7000`
+
+        `J   ts:  8000`
+
+    * In this case here, the checkpoint will have G, TS: 6000 saved.
+
+    * In the next scan after the reset, the operator will find that 6000 as the lastest timestamp.  As a result, the scan will only submit files {I, J}.  But in this case here, files {H, F} are not yet fully processed and should be replayed.
+
+To get around this problem, we modify the design a little bit.
+
+1.  Periodically, the operator scans the directory and find all files.
+
+    * e.g. For example, we find the following files (Alphabets are filenames, ts = timestamp)
+
+        `E   ts:  1000`
+
+        `A   ts:  3000`
+
+        `C   ts:  2000`
+
+        `B   ts:  4000`
+
+        `D   ts:  5000       `
+
+1.  Sort the files by modification time, so files can be processed in the order of oldest to newest.
+
+1.  For each file, when we submit the filename, we remember two things:
+
+    * file modification time
+    * filename
+    * With this example, if we get to the end of the list:
+        * latest timestamp = 5000
+        * filename = D
+
+1.  On subsequent scan, we will process the files in the order of modification time.  
+
+1.  For each file we process, we also look ahead to see the next file that we will process.  If the next file has the same modification time as the current file, we go collect all files with the same timestamp.
+
+    * e.g. In our example:
+
+       `E   ts:  1000`
+
+        `C   ts:  2000`
+
+        `A   ts:  3000`
+
+        `B   ts:  4000`
+
+        `D   ts:  5000`
+
+        `G   ts:  6000 -> Let's say this is the current file`
+
+        `H   ts:  6000 -> We look ahead, and find a file with same ts`
+
+        `F   ts:  6000 -> we collect all files with same timestamp -> {G, H, F}`
+
+        `I   ts:  7000`
+
+        `J   ts:  8000`
+
+    * We will collect files {G, H, F} 
+
+1.  Next, we sort the files we have collected alphabetically, which gives us this list:
+    
+        `F   ts:  6000`
+
+        `G   ts:  6000`
+
+        `H   ts:  6000`
+
+1.  We process the files with same timestamp in alphabetical order.
+
+1.  In this design, if the operator encounters a file that is newer than the "newest submitted file from last scan", we will always submit the tuple.
+
+1.  If the operator encounters a file, whose timestamp is the same as the "newest submitted file from last scan", we will only submit tuple if the filename is > the filename of the last submitted file.
+
+1.  For our example,  we process files in the following order - notice that the filename changes order...
+
+        `E   ts:  1000`
+
+        `C   ts:  2000`
+
+        `A   ts:  3000 -> checkpoint`
+
+        `B   ts:  4000 `
+
+        `D   ts:  5000 `
+
+        `F   ts:  6000 -> checkpoint`
+
+        `G   ts:  6000 -> Crashed while processing H`
+
+        `H   ts:  6000`
+
+        `I   ts:  7000`
+
+        `J   ts:  8000`
+
+When an application failure happens:
+
+* checkpoint has F, TS=6000
+
+* reset will reset with lastSubmittedFilename=F, lastSubmittedTs=6000
+
+* on subsequent reset, the operator will see the files {F, G, H}, having the same timestamp as lastSubmittedTs.  In this case, the operator will only submit tuples {G, H} and will not replay F again.
