@@ -38,6 +38,7 @@ The general idea is that files will be opened in append mode if the operator is 
 
 <Removed parameters to be added as we now get append to work>
 
+### Operator Behavior
 With this approach, the user will get the following behavior:
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.  
 * If an upstream operator crash, the reset method is called.  When tuples are replayed, the HDFS2FileSink operator will continue writing to the file in append mode.
@@ -59,6 +60,7 @@ To support this case, we need to do the following:
 * On Checkpoint:  The operator saves the current filename, tupleCount, fileSize, and fileNum to checkpoint.  
 * On Reset: The operator closes the current file and opens the file from checkpoint in append mode.  When the next tuple comes in, the operator writes tuple to the file in append mode.  Operator restores fileNum value from checkpoint.
 
+### Operator Behavior
 With this approach, the user will get the following behavior:
 
 * When a consistent state is being established, the operator will flush all its internal buffer to the HDFS file system, and reduce the chance of losing that data if the HDFS2FileSink operator crashes.
@@ -105,6 +107,7 @@ If the operator has no input port, the operator can be at the start of a consist
 
 * On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator opens the file and start reading again at the beginning.
 
+### Operator Behavior
 With this approach, the user will get the following behavior:
 
 * User can use both periodic or operator driven mode.  
@@ -136,6 +139,7 @@ In this mode, the HDFS2FileSource operator cannot be at the start of the consist
 
 * On resetToInitialState:  the operator closes the current file.  The operator restores states to initial state.  The operator does not need to open any file, as we expect tuples to be replayed, and we will read a file from checkpoint at that time.
 
+### Operator Behavior
 With this approach, the user will get the following behavior:
 * A consistent state can only be established after a file is fully read.
 * If an application failure occurs, the operator depend on tuples to be replayed, and we will re-read the file from the beginning.
@@ -267,12 +271,14 @@ To support consistent region with this new logic, we will do the following
    * lastSubmittedTs = 0
    * lastSubmittedFile = null
 
+### Operator Behavior
 With this design, the user will get the following behavior:
 * Operator can be at start of consistent region, we provide support for both periodic and operator driven mode.
 * If operator driven, a consistent state will be made after every tuple is submitted - allowing a consistent state to be established after a file is fully processed.
 * If periodic, then a consistent state will be made based on the periodic setting.
 * Upon application failure, the operator will re-submit filenames for files that are newer than the last submitted file.
 
+### Files with Same Timestamps
 This design works if all files have different timesamps.  This design breaks down, when multiple files share the same timestamps as follows:
 
 * e.g.  For our example, if the following happens:
@@ -401,6 +407,7 @@ When an application failure happens:
 
 ## Case 2:  Directory name from input stream
 
+### Operator Behavior
 The operator allows user to change directory to scan via an input port.  At this time, I am treating this as a control input port and will not support this.
 
 The user will get an ERROR message if we detect that HDFS2DirectoryScan has an input port and is in a consistent region.  The reason for an error message here is that the threading model for the directory scan is complex.  I am not confident at this time that we can tolerate having the directory input from an input stream.  Concerns are that it may cause deadlocks due to the various locks that the operator has to manage.
