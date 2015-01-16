@@ -164,7 +164,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
     * e.g. For example, we find the following files
 
-`        E   ts:  1000`
+        `E   ts:  1000`
 
         `A   ts:  3000`
 
@@ -178,7 +178,7 @@ To support consistent region, the core logic of directory scan needs to be re-de
 
     * e.g. For example, List will be sorted as
 
-`        E   ts:  1000       `
+        `E   ts:  1000`
 
         `C   ts:  2000`
 
