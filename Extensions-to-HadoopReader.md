@@ -1,4 +1,4 @@
-This page is to keep track of possible extensions to InputFormatReader operator.  They are listed in no particular order.
+This page is to keep track of possible extensions to HadoopReader operator.  They are listed in no particular order.
 
 * Specify directories as input
 * Support type String for keys
