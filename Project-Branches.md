@@ -4,4 +4,5 @@ Current Branches:
 
 * Master - targeted for Streams 4.0.0 next available FP
 * streams_3.2.1 - targeted for Streams 3.2.1.x
+* Sequencefile -- contains the `HadoopReader`, which reads text files, compressed text files, and sequence file.  The reading is done in parallel if in a parallel region.
 
