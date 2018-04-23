@@ -2,4 +2,4 @@ Welcome to the streamsx.hdfs wiki!
 
 [Getting Started with Developing HDFS Toolkit](https://github.com/IBMStreams/streamsx.hdfs/wiki/Getting-Started-with-Developing-HDFS-Toolkit)
 
-How to connect to the IBM Analytics Engine on Cloud via HDFS Toolkit(https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-connect-to-TAE-vai-HDFS-Toolkit)
+[How to connect to the IBM Analytics Engine on Cloud via HDFS Toolkit](https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-connect-to-TAE-vai-HDFS-Toolkit)
