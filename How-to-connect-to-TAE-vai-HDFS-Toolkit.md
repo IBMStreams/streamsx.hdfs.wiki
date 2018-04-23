@@ -73,8 +73,7 @@ you can find teh SPL and Make file in:
 	https://github.com/IBMStreams/streamsx.hdfs/tree/master/samples/CloudSample
 	
 	
-CloudSample.spl
-
+The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
 
 
     /**
