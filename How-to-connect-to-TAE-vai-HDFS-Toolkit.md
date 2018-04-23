@@ -309,12 +309,13 @@ Lunch the application
 
 It starts the IBM Streams console.
 
-Now it is possible here to submit a SAB file as job 
+Now it is possible to submit a SAB file as streams job with IBM Streams console. 
 
 The SAB file is located in your project output directory:
 
     output/CloudSample.sab
     
+The SAB file includes all Hadoop client JAR libraries.
 
     
 ### 6 - Check the result on Hadoop server
@@ -332,6 +333,6 @@ To check the result, login on IAE server and check the contain of hadoop file sy
     -rw-r--r--   3 clsadmin biusers        290 2018-04-19 12:23 /user/clsadmin/testDirectory/20180419-142321-hdfs.out
 
        
-For more details about the **hadoop** commands check this link:
+For more details about **hadoop** commands check this link:
 
 https://hadoop.apache.org/docs/r2.4.1/hadoop-project-dist/hadoop-common/FileSystemShell.html
