@@ -239,7 +239,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
 
 ### 3 - Make the SPL application
 
-To create this SPL application the new version of HDFS toolkit (1.3.0) is required.
+To create this SPL application the new version of HDFS toolkit (**4.0.0**) is required.
 
 Download and copy the latest version of streamsx.hdfs in your workspace.
 
