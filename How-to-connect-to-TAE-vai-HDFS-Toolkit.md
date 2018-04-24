@@ -42,12 +42,16 @@ The following sample shows an IBM Analytics Engine service credentials:
       "user": "clsadmin"
       } 
     },
+     "service_endpoints_ip": {
+         "ssh": "ssh clsadmin@169.60.137.126",
+         "webhdfs": "https://169.73.137.126:8443/gateway/default/webhdfs/v1/"
+       .... 
     
 
 
 For a webdfs connection to the Hadoop file system, we need from Analytics Engine service credentials 3 parameters:
     
-The **hdfsUri** has to be set to ""webhdfs://IAE-server:port":
+The **hdfsUri** has to be set to "webhdfs://IAE-server:port":
 
 The value of **hdfsUser** has to be set to the **user** name of IAE.
 
@@ -68,7 +72,7 @@ Create a new project **CloudSample** in your workspace:
     ~/workspace/CloudSample/CloudSample.spl
     ~/workspace/CloudSample/Makefile
 
-you can find teh SPL and Make file in:
+you can find the SPL and Make file in:
 
 	https://github.com/IBMStreams/streamsx.hdfs/tree/master/samples/CloudSample
 	
@@ -253,32 +257,41 @@ The Makefile makes also the toolkit.
     # others. All Rights Reserved.
     #####################################################################
  
-    .PHONY: all clean
- 
-    //SPLC_FLAGS = -t $(STREAMS_INSTALL)/toolkits/com.ibm.streamsx.hdfs  --data-directory data
-    SPLC_FLAGS = -t ../streamsx.hdfs/com.ibm.streamsx.hdfs  --data-directory data
- 
+
+    .PHONY: all distributed clean 
+    
+    #HDFS_TOOLKIT_INSTALL = $(STREAMS_INSTALL)/toolkits/com.ibm.streamsx.hdfs
+    HDFS_TOOLKIT_INSTALL = ../../com.ibm.streamsx.hdfs
+    SPLC_FLAGS ?= -a
     SPLC = $(STREAMS_INSTALL)/bin/sc
-    SPL_CMD_ARGS ?=
-    SPL_COMP1NAME=CloudSample 
-    SPL_MAIN_COMPOSITE1 = $(SPL_COMP1NAME)
-    BUILD_OUTPUT_DIR = output
- 
-    all: clean
-            $(SPLC) $(SPLC_FLAGS) -M  $(SPL_MAIN_COMPOSITE1) --output-dir ./$(BUILD_OUTPUT_DIR)  $(SPL_CMD_ARGS)
- 
-    clean:
-            $(SPLC) $(SPLC_FLAGS) -C -M $(SPL_MAIN_COMPOSITE1) --output-dir output
-            -rm -rf toolkit.xml
-     
+    
+    SPL_CMD_ARGS ?= -t $(HDFS_TOOLKIT_INSTALL)
+    SPL_MAIN_COMPOSITE = CloudSample
+    
+    all: distributed
+    
+    distributed:
+    	cd ../../com.ibm.streamsx.hdfs; ant; 
+    	JAVA_HOME=$(STREAMS_INSTALL)/java $(SPLC) $(SPLC_FLAGS) -M $(SPL_MAIN_COMPOSITE) $(SPL_CMD_ARGS) --data-directory data
+    
+    clean: 
+    	$(SPLC) $(SPLC_FLAGS) -C -M $(SPL_MAIN_COMPOSITE)
+    	rm -rf output
 
 Be aware of tabs in Makefile
 
 
 ### 4 - Run the SPL application
 
-Change the database credentials in SPL file with your IBM HBASE database credentials and run
+Download the HDFS Toolkit version 4.0.0 from:
 
+https://github.com/IBMStreams/streamsx.hdfs/releases/tag/v4.0.0
+
+And extract it in your workspace directory.
+
+Change the database credentials in samples/CloudSample/CloudSample.spl file with your IBM Analytics Engine credentials and run
+
+    $> cd samples/CloudSample
     $> make
 
 
