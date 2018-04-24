@@ -9,6 +9,8 @@ via **HDFS** Toolkit.
 
 Create an IBM Analytics Engine service on IBM cloud.
 
+Select the **AE1.0 Spark and Hadoop** as Software package 
+
 https://console.bluemix.net/catalog/?search=Analytics%20Engine
 
 For more information about IBM Analytics Engine check this link: 
