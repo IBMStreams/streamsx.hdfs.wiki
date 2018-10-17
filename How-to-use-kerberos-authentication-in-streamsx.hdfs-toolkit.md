@@ -28,8 +28,10 @@ edit /etc/ambari-agent/conf/ambari-agent.ini file and adding the following confi
     force_https_protocol=PROTOCOL_TLSv1_2
 
 
-   ambari-agent start
-   ambari-agent status
+Install and start ambari-agent in every hosts of your HDFS cluster.
+
+    ambari-agent start
+    ambari-agent status
 
 If everything goes well you can see the following status:
 
