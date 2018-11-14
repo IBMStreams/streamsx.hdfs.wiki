@@ -1,9 +1,11 @@
 ## How to use kerberos authentication in streamsx.hdfs toolkit
 
-This document describes a step by step instruction for installation and configuration of Ambari and start the HDFS and HBase services and using the principal and keys in stremasx.hdfs toolkit.
+The streamsx.hdfs toolkit supports **kerberos authentication**.
+
+This document describes a step by step procedure to installation and configuration of **Ambari** and start the HDFS and HBase services and using the principal and keys in stremasx.hdfs toolkit.
 
 ## Ambari installation
-Here is a short installation and configuration guid for Ambari.
+Here is a short installation and configuration guide for Ambari.
 For detail information about the installation of Ambari check this link:
 https://docs.hortonworks.com/HDPDocuments/Ambari-2.6.2.2/bk_ambari-installation/content/install-ambari-server.html
  
@@ -12,9 +14,12 @@ login as root:
     cd /etc/yum.repos.d/
     wget  http://public-repo-1.hortonworks.com/ambari/centos7/2.x/updates/2.6.1.5/ambari.repo
 
-    for redhat 6
+for redhat 6
    
     wget  http://public-repo-1.hortonworks.com/ambari/centos6/2.x/updates/2.6.1.5/ambari.repo
+
+Now install ambari-server and ambari-agent
+
     yum install ambari-server
     yum install ambari-agent
     ambari-server setup -s -v
@@ -28,7 +33,7 @@ edit /etc/ambari-agent/conf/ambari-agent.ini file and adding the following confi
     force_https_protocol=PROTOCOL_TLSv1_2
 
 
-Install and start ambari-agent in every hosts of your HDFS cluster.
+Install and start ambari-agent in every hosts of your HBASE cluster.
 
     ambari-agent start
     ambari-agent status
@@ -58,17 +63,26 @@ open this link in your browse.
 default port is 8080
 default user: admin
 default password: admin
-It is possible to change all these defaults:
+It is possible to change all these defaults. More details in:
+
 https://ambari.apache.org/1.2.3/installing-hadoop-using-ambari/content/ambari-chap2-2a.html
  
  
-## Install HDFS and HBASE.
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-wizard.jpg)
+
+
+### Ambari registration of hosts
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-register-hosts.jpg)
+
+## Install HBASE and HBASE.
 Launch the Ambari Install Wizard and follow the installation and configuration.
 Registration of hosts.
  
 Customizing of services:
-For HDFS and HBASE test it is recommended to install only the following services:
-HDFS, MapReduce2, HBase, ZooKepper.
+For HBASE and HBASE test it is recommended to install only the following services:
+HBASE, MapReduce2, HBase, ZooKepper.
   
  
 Install and start the services:
@@ -77,20 +91,24 @@ It takes about 30 minutes (or more dependence to the number of your services) to
 Started Services
  
  
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-services.jpg)
+
+
 Now you can login as root on your HDP server and copy the configuration files to your client:
-HDFS configuration file:
-/usr/hdp/current/hadoop-client/conf/core-site.xml
+HBASE configuration file:
+/usr/hdp/current/hbase-client/conf/hbase-seite.xml
  
 HBASE configuration file:
 /usr/hdp/current/hbase-client/conf/hbase-site.xml
 
 ## Installation and configuration of kerberos
-Login as root in your hadoop server
-
-Inthe follwoing example the realm name is HDP2 and the server is hdp21.hdp.ibm.com.
-You can change it with your realm name. 
+Login as root in your hadoop server and install kerberos.
 
     yum install krb5* -y
+
+### Kerberos configuration
+In the following example the realm name is HDP2 and the server is hdp21.hdp.ibm.com.
+You can change it with your realm name and your server name. 
 
 Edit Kerberos configuration file 
 
@@ -193,11 +211,19 @@ if everything goes well you can see like this status:
 
 
 ## Enabling of kerberos in Ambari
-Now you can open your ambari GUI and enable Kerberos
-It restarts all service and create principals and keytab files for every user.
-It is also possible to create your principals and keytab.
-           
+Now you can open your ambari GUI and enable Kerberos.
 
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-kerberos.jpg)
+
+
+It restarts all service and create principals and keytab files for every user.
+
+![Cat](http://ibmstreams.github.io/streamsx.hbase/images/ambari-enable-kerberos.jpg)
+
+
+
+It is also possible to create your principals and keytab manually via kadmin tool.
+           
     
     kadmin -p root/admin@HDP2.COM
     Authenticating as principal root/admin@HDP2.COM with password.
@@ -214,8 +240,8 @@ It is also possible to create your principals and keytab.
     dn/hdp21.hdp.ibm.com@HDP2.COM
     hbase-hdp2@HDP2.COM
     hbase/hdp21.hdp.ibm.com@HDP2.COM
-    hdfs-hdp2@HDP2.COM
-    hdfs/admin@HDP2.COM
+    hbase-hdp2@HDP2.COM
+    hbase/admin@HDP2.COM
     jhs/hdp21.hdp.ibm.com@HDP2.COM
     kadmin/admin@HDP2.COM
     kadmin/changepw@HDP2.COM
@@ -231,7 +257,8 @@ It is also possible to create your principals and keytab.
     zookeeper/hdp21.hdp.ibm.com@HDP2.COM
 
 
-It creates keytab files and stors them in directory
+It creates keytab files and saves them in /etc directory
+
 /etc/security/keytabs
 
     ls   /etc/security/keytabs/
@@ -245,7 +272,7 @@ It creates keytab files and stors them in directory
     dn.service.keytab
     hbase.headless.keytab
     hbase.service.keytab
-    hdfs.headless.keytab
+    hbase.headless.keytab
     jhs.service.keytab
     nfs.service.keytab
     nm.service.keytab
@@ -257,14 +284,19 @@ It creates keytab files and stors them in directory
     zk.service.keytab
     
 The csv file with list of principals configured can be download using following Ambari URL 
-https://<ambari_hostname>:<port>/api/v1/clusters/<Cluster_name>/kerberos_identities?fields=*&format=csv 
-Where the placeholders <ambari_hostname> , <port> and <Cluster_name> has to be replaced with their corresponding values. 
+
+https://<ambari_hostname:port>/api/v1/clusters/<Cluster_name>/kerberos_identities?fields=*&format=csv 
+
+Where the placeholders <ambari_hostname:port> , and <Cluster_name> has to be replaced with your server corresponding values. 
 
 If you have another hadoop server, you can enable Kerberos authentication on your Hadoop cluster.
-The following links shows "how to enable the kerberos authentication".
+
+The following links shows "how to enable the kerberos authentication in **Hortenworks**, **Cloudera** and **IOP**".
 
  https://docs.hortonworks.com/HDPDocuments/HDP2/HDP-2.6.4/bk_security/content/_enabling_kerberos_security_in_ambari.html
+ 
  https://www.cloudera.com/documentation/enterprise/latest/topics/cm_sg_s4_kerb_wizard.html
+ 
  https://www.ibm.com/support/knowledgecenter/en/SSPT3X_4.2.0/com.ibm.swg.im.infosphere.biginsights.admin.doc/doc/admin_iop_kerberos.html
 
 ## Create streamsadmin user on Hadoop server
