@@ -6,3 +6,7 @@ Welcome to the streamsx.hdfs wiki!
 
 [How to use kerberos authentication in streamsx.hdfs toolkit](https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-use-kerberos-authentication-in-streamsx.hdfs-toolkit)
 
+[How to read files via FTP and write them into HDFS filesystem.](https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-read-files-via-FTP-and-write-them-into-HDFS-filesystem.)
+
+
+
