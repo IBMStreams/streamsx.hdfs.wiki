@@ -1,23 +1,23 @@
-# How to read files via FTP and write them into HDFS filesystem. 
+# How to read files via FTP and write them into a HDFS filesystem. 
 
 The following SPL application demonstrates how to connect to a FTP server and read files from a directory.
+
 And how to insert these files into a HDFS file system via HDFS2FileSink.
 	
 
-
 	/*
 	 * The stream 'SignalOutput' creates a connection to the FTP server and reads the file names from a directory.
-	 * The stream 'FileContents' reads the file contents and forwards the lines to the HdfsWriter.
+	 * The stream 'FileContents' reads the file contents and forwards the lines to the 'HdfsWriter'.
 	 * Check if the FTP server is running.
 	 * service vsftpd status
 	 * The stream 'HdfsWriter' writes all incoming lines into a file in your HDFS server in your user directory.
 	 * Make sure that directory defined in "HDFSPath" parameter exist and the user has permeation to write in this directory.
 	 * After a successfully copy of file in HDFS, 'DeleteFtpFile' deletes the file with FTP command
 	 * 
-	 * When your hadoop cluster is kerberosed, you can add $authKeytab an $authPrincipal parameter 
+	 * When your hadoop cluster is kerberosed, you can add 'authKeytab' an 'authPrincipal' parameters 
 	 * to the HDFS2FileSink.
-	 * Copy 'core-site.xml' file and authentication keytab from hadoop server in etc directory of your project.
-	 * Before you begin with submit your SPL application make sure that your keytab and principal works
+	 * Copy 'core-site.xml' file and authentication keytab from hadoop server in 'etc' directory of your project.
+	 * Before you begin with submit of your SPL application make sure that your keytab and principal works
 	 * for example: 
 	 * kinit -k -t etc/hdfs.headless.keytab hdfs-hdp2@HDP2.COM
 	 *  
