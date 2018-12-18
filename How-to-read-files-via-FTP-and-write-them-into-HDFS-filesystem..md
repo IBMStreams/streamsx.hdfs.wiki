@@ -6,11 +6,11 @@ And how to insert these files into a HDFS file system via HDFS2FileSink.
 
 
 	/*
-	 * 'SignalOutput' creates a connection to the FTP server and reads the file names from a directory.
-	 * 'FileContents' reads the file contents and forwards the lines to the HdfsWriter.
+	 * The stream 'SignalOutput' creates a connection to the FTP server and reads the file names from a directory.
+	 * The stream 'FileContents' reads the file contents and forwards the lines to the HdfsWriter.
 	 * Check if the FTP server is running.
 	 * service vsftpd status
-	 * 'HdfsWriter' writes all incoming lines into a file in your HDFS server in your user directory.
+	 * The stream 'HdfsWriter' writes all incoming lines into a file in your HDFS server in your user directory.
 	 * Make sure that directory defined in "HDFSPath" parameter exist and the user has permeation to write in this directory.
 	 * After a successfully copy of file in HDFS, 'DeleteFtpFile' deletes the file with FTP command
 	 * 
@@ -125,7 +125,6 @@ And how to insert these files into a HDFS file system via HDFS2FileSink.
 					{
 						mutable rstring fileName = "" ;
 						mutable int32 position1 = 0 ;
-						mutable int32 position2 = 0 ;
 						mutable int32 leng = 0 ;
 					}
 					onTuple IN :
