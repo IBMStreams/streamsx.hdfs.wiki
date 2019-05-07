@@ -343,17 +343,18 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
     
  If your configuration is correct, it creates a file in /tmp directory like this:
 
-          /tmp/crb5_1005  
+          /tmp/crb5_xxxx
+  xxxx is your user id for example 1005  
 
    - 4- Add the hostname and the IP address of your HDFS server (cluster) in your /etc/hosts file on stream server.  
 
-   - 5- Create a test file in data directory and add some lines in your test file data/LineInput.txt
-
-   - 6- If you have problem to access to the realm copy the crb5.conf from your HDFS server in a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
+   - 5- If you have problem to access to the realm, copy the crb5.conf file from your HDFS server into a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
+In this case the path of krb5.conf file is an absolute path 
    For example: 
 
          vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
 
+   - 5- Create a test file in data directory and add some lines in your test file data/LineInput.txt
 
 The following SPL application demonstrates how to connect to an HDFS via kerberos authentication.
 
