@@ -330,13 +330,29 @@ The streamsx.hdfs toolkit support kerberos authentication.
 All operators have 2 additional parameters for kerberos authentication:
 
 The **authKeytab** parameter specifies the kerberos keytab file that is created for the principal.
-The **authPrincipal** parameter specifies the Kerberos principal, which is typically the principal that is created for the HBase server.
+The **authPrincipal** parameter specifies the Kerberos principal, which is typically the principal that is created for the HDFS server.
 
    - 1- Copy core-site.xml file from Hadoop server on your Streams server in etc directory of your SPL application.
 
    - 2- Copy the keytab file from Hadoop server on your Streams server in etc directory of your SPL application.
 
-   - 3- Create a test file in data directory and add some lines in your test file data/LineInput.txt
+   - 3- Test the keytab
+    For example:
+
+           kinit -k -t hdfs.headless.keytab <your-hdfs-pricipal>
+    
+ If your configuration is correct, it creates a file in /tmp directory like this:
+
+          /tmp/crb5_1005  
+
+   - 4- Add the hostname and the IP address of your HDFS server (cluster) in your /etc/hosts file on stream server.  
+
+   - 5- Create a test file in data directory and add some lines in your test file data/LineInput.txt
+
+   - 6- If you have problem to access to the realm copy the crb5.conf from your HDFS server in a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
+   For example: 
+
+         vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
 
 
 The following SPL application demonstrates how to connect to an HDFS via kerberos authentication.
