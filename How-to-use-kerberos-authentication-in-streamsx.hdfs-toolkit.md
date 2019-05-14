@@ -10,8 +10,9 @@ This document describes a step by step procedure to:
 
   - Enabling kerberos
 
-  - Using of principal and keys in stremasx.hdfs toolkit.
+  - Using of **principal** and *keytab" in stremasx.hdfs toolkit.
 
+A **keytab** is a file containing pairs of Kerberos principals and encrypted keys that are derived from the Kerberos password. 
 
 ## Ambari installation
 Here is a short installation and configuration guide for Ambari.
@@ -308,7 +309,7 @@ The following links shows "how to enable the kerberos authentication in **Horten
  
  https://www.ibm.com/support/knowledgecenter/en/SSPT3X_4.2.0/com.ibm.swg.im.infosphere.biginsights.admin.doc/doc/admin_iop_kerberos.html
 
-## Create streamsadmin user on Hadoop server
+## Create a streamsadmin user on Hadoop server
 Login as root in your hadoop server
 
     useradd streamsadmin
@@ -346,7 +347,7 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
           /tmp/crb5_xxxx
   xxxx is your user id for example 1005  
 
-   - 4- Add the hostname and the IP address of your HDFS server (cluster) in your /etc/hosts file on stream server.  
+   - 4- Add the hostname and the IP address of your HDFS server (cluster) in your **/etc/hosts** file on stream server.  
 
    - 5- If you have any problem to access to the realm, copy the crb5.conf file from your HDFS server into a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
 In this case the path of krb5.conf file is an absolute path 
@@ -356,19 +357,22 @@ In this case the path of krb5.conf file is an absolute path
 
      **vmArgs** is a set of arguments to be passed to the Java VM within which this operator will be run.
 
-   - 5- Create a test file in data directory and add some lines in your test file data/LineInput.txt
+   - 5- Create a test file in data directory and add some lines into the test file data/LineInput.txt
 
 The following SPL application demonstrates how to connect to an HDFS via kerberos authentication.
 
-It reads the lines from the file data/LineInput.txt via FileSource operator.
+It reads the lines from the file data/LineInput.txt via **FileSource** operator.
 
-Then the HDFS2FileSink operator writes all incoming lines into a file in your HDFS server in your user directory.
+Then the **HDFS2FileSink** operator writes all incoming lines into a file in your HDFS server in your user directory.
 
-For example: /user/streamsadmin/HDFS-LineInput.txt
+For example: 
+    
+    /user/streamsadmin/HDFS-LineInput.txt
 
-In the next step the HDFS2FileSource reads lines from HDFS file  /user/streamsadmin/HDFS-LineInput.txt.
+In the next step the **HDFS2FileSource** reads lines from the HDFS file  /user/streamsadmin/HDFS-LineInput.txt.
 
-In the last step the FileSink operator writes all incoming lines from HDFS file in your local system into data/result.txt
+In the last step the **FileSink** operator writes all incoming lines from HDFS file in your local system into data/result.txt
+
 
     namespace application ;
 
