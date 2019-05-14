@@ -379,7 +379,7 @@ In the last step the **FileSink** operator writes all incoming lines from HDFS f
     use com.ibm.streamsx.hdfs::HDFS2FileSink ;
     use com.ibm.streamsx.hdfs::HDFS2FileSource ;
  
-    composite Main
+    composite HdfsKerberos
     {
         param
                 expression<rstring> $authKeytab : getSubmissionTimeValue("authKeytab", "etc/hdfs.headless.keytab") ;
