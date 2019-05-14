@@ -373,6 +373,9 @@ In the next step the **HDFS2FileSource** reads lines from the HDFS file  /user/s
 
 In the last step the **FileSink** operator writes all incoming lines from HDFS file in your local system into data/result.txt
 
+All project files are in :
+
+https://github.com/IBMStreams/streamsx.hdfs/tree/gh-pages/samples/HdfsKerberos
 
     namespace application ;
 
