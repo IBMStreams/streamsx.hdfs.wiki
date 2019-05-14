@@ -104,8 +104,8 @@ Started Services
 
 
 Now you can login as root on your HDP server and copy the configuration files to your client:
-HBASE configuration file:
-/usr/hdp/current/hbase-client/conf/hbase-seite.xml
+Hadoop configuration file:
+/usr/hdp/current/haddop-client/conf/core-seite.xml
  
 HBASE configuration file:
 /usr/hdp/current/hbase-client/conf/hbase-site.xml
@@ -177,15 +177,15 @@ Edit /var/kerberos/krb5kdc/kadm5.acl
 
     */admin@HDP2.COM        *
 
-3- Creating KDC database
+3- Creating the KDC database
 
     kdb5_util create -r HDP2.COM -s
 
-4- add a principal for root user
+4- Add a principal for root user
 
     /usr/sbin/kadmin.local -q "addprinc root/admin"
 
-5- restart krb services
+5- Restart krb5kdc and kadmin services
 
     /sbin/service krb5kdc stop
     /sbin/service kadmin stop
@@ -348,7 +348,7 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
 
    - 4- Add the hostname and the IP address of your HDFS server (cluster) in your /etc/hosts file on stream server.  
 
-   - 5- If you have problem to access to the realm, copy the crb5.conf file from your HDFS server into a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
+   - 5- If you have any problem to access to the realm, copy the crb5.conf file from your HDFS server into a directory and add the following **vmArg** parameter to all your HDFS2 operators in your SPL files:
 In this case the path of krb5.conf file is an absolute path 
    For example: 
 
@@ -358,9 +358,9 @@ In this case the path of krb5.conf file is an absolute path
 
 The following SPL application demonstrates how to connect to an HDFS via kerberos authentication.
 
-It reads the lines from file data/LineInput.txt via FileSource operator.
+It reads the lines from the file data/LineInput.txt via FileSource operator.
 
-Then the HDFS2FileSink operator write all incoming lines into a file in your HDFS server in your user directory.
+Then the HDFS2FileSink operator writes all incoming lines into a file in your HDFS server in your user directory.
 
 For example: /user/streamsadmin/HDFS-LineInput.txt
 
@@ -414,10 +414,3 @@ In the last step the FileSink operator writes all incoming lines from HDFS file 
        
                 }
     }
-
- 
-
- 
- 
- 
- 
