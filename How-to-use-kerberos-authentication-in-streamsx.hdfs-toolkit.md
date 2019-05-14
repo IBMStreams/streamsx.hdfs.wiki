@@ -352,7 +352,9 @@ The **authPrincipal** parameter specifies the Kerberos principal, which is typic
 In this case the path of krb5.conf file is an absolute path 
    For example: 
 
-         vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
+         vmArg : "-Djava.security.krb5.conf=/etc/krb5.conf";
+
+     **vmArgs** is a set of arguments to be passed to the Java VM within which this operator will be run.
 
    - 5- Create a test file in data directory and add some lines in your test file data/LineInput.txt
 
