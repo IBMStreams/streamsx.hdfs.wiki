@@ -4,9 +4,9 @@ With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it 
 
 https://github.com/IBMStreams/streamsx.hdfs/releases
 
-It is possible for example to read files from one HDFS and write them to other.
+It is possible for example to read files from one HDFS and write them to the other HDFS Cluster.
 
-Or it is possible to split incoming streams in two or n streams and write every stream in a different HDFS file systems.
+Or it is possible to split the incoming streams in two or "n" streams and write every stream in a different HDFS file systems.
 
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
  
@@ -38,7 +38,7 @@ Before you start with the SPL application, please perform the following steps:
 1. Copy the **core-site-xml** file from first HDFS Cluster 2 into **etc2** directory of your SPL project
 1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc1** directory of your SPL project
 1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc2** directory of your SPL project
-1. if you have two different kerboros relams, copy them in **/etc** directory with different names.
+1. if you have two different kerboros relams, copy thier configuration files  in **/etc** directory with different names.
 
 Foe example
 
@@ -46,11 +46,11 @@ Foe example
 
     /etc/krb5-2.conf
 
-And set teh value of vmArg : parameter
+And set teh value of **vmArg** : parameter
 
 
 
-In some configuration the Kerberos key distribution center is installed on the same HDFS server.
+In some configuration the **Kerberos key distribution center** is installed on the same HDFS server.
 
 
 
