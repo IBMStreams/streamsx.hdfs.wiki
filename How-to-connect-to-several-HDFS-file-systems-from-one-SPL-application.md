@@ -34,18 +34,23 @@ Before you start with the SPL application, please perform the following steps:
 
 
 1. Add the IP Address and the host names of both HDFS clusters into **/etc/hosts** file of stream server.
-1. Copy **core-site-xml** file from first HDFS server 1 in **etc1** directory of your SPL project
-1. Copy **core-site-xml** file from first HDFS server 2 in **etc2** directory of your SPL project
-1. Copy the hdfs-user keytab from first HDFS server1 into **etc1** directory of your SPL project
-1. Copy the hdfs-user keytab from first HDFS server2 into **etc2** directory of your SPL project
-1. if you have two different kerboros relams, copy them in **/etc** directory as 
+1. Copy the **core-site-xml** file from first HDFS Cluster 1 into **etc1** directory of your SPL project
+1. Copy the **core-site-xml** file from first HDFS Cluster 2 into **etc2** directory of your SPL project
+1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc1** directory of your SPL project
+1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc2** directory of your SPL project
+1. if you have two different kerboros relams, copy them in **/etc** directory with different names.
+
+Foe example
 
     /etc/ker5-1.conf
 
     /etc/krb5-2.conf
 
+And set teh value of vmArg : parameter
 
-In some configuration the Kerberos key distribution centre is installed on the same HDFS server.
+
+
+In some configuration the Kerberos key distribution center is installed on the same HDFS server.
 
 
 
