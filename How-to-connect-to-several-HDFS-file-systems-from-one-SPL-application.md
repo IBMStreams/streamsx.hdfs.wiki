@@ -6,6 +6,7 @@ Or it is possible to split incoming streams in two or n streams and write every 
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
  
 
+
 1. Add the IP Address and the host names of both HDFS clusters into /etc/hosts file of stream server.
 1. Copy core-site-xml file from first HDFS server 1 in etc1 directory of your SPL project
 1. Copy core-site-xml file from first HDFS server 2 in etc2 directory of your SPL project
@@ -48,9 +49,9 @@ The following SPL file demonstrates the connection from one SPL application to t
         () as lineSink1 = HDFS2FileSink(LineIn)
         {
             param
-                // copy kerberos keytab file for your hdfs user from first HDFS server
+                // copy teh kerberos keytab file for your hdfs user from first HDFS server
                 // into etc1 directory
-                // replace the value of authKeytab with your principal
+                // and change the value of authKeytab with your file name
                 authKeytab : "etc1/hdfs.headless1.keytab" ;
                 // kerberos principal for your hdfs user from first HDFS server
                 // replace it with your principal
@@ -65,9 +66,14 @@ The following SPL file demonstrates the connection from one SPL application to t
         () as lineSink2 = HDFS2FileSink(LineIn)
         {
             param
+                // copy teh kerberos keytab file for your hdfs user from secund HDFS server
+                // into etc2 directory
+                // and change the value of authKeytab with your file name
                 authKeytab : "etc2/hdfs.headless2.keytab" ;
+                // kerberos principal for your hdfs user from secund HDFS server
+                // replace it with your principal
                 authPrincipal : "hdfs-hdp2-2@HDP2.COM";
-                // copy the core-site.xml file from HDFS server1 into etc2 directory
+                // copy the core-site.xml file from HDFS server2 into etc2 directory
                 configPath : "etc2" ;
                 file :"TestFile-2.txt" ;
                // if you have two separate kerberos distribution servers 
