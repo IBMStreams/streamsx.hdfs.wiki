@@ -1,11 +1,16 @@
 # How to connect to several HDFS file systems from one SPL application
 
-With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it is possible to connect to several HDFS server from one streams SPL application.
+With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it is possible to connect to several HDFS servers from one streams SPL application.
+
 It is possible for example to read files from one HDFS and write them to other.
 Or it is possible to split incoming streams in two or n streams and write every stream in a different HDFS file systems.
+
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
  
 ![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
+
+
+Before you start with the SPL application, please perform the following steps:
 
 
 1. Add the IP Address and the host names of both HDFS clusters into **/etc/hosts** file of stream server.
@@ -16,13 +21,15 @@ The following configuration shows an overview about the connection of one stream
 1. if you have two different kerboros relams, copy them in **/etc** directory as 
 
     /etc/ker5-1.conf
+
     /etc/krb5-2.conf
 
-In some configuration the Kerberos key distribution center is installed on HDFS server.
 
-The following SPL file demonstrates the connection from one SPL application to two different HDFS servers:   
+In some configuration the Kerberos key distribution centre is installed on the same HDFS server.
 
 
+
+The following SPL file demonstrates the connection from one SPL application to two different HDFS servers.   
 
     namespace application ;
 
