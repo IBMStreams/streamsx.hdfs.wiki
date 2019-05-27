@@ -5,6 +5,7 @@ It is possible for example to read files from one HDFS and write them to other.
 Or it is possible to split incoming streams in two or n streams and write every stream in a different HDFS file systems.
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
  
+![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
 
 
 1. Add the IP Address and the host names of both HDFS clusters into /etc/hosts file of stream server.
