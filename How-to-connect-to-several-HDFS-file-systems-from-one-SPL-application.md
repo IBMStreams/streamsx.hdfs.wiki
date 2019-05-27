@@ -93,6 +93,7 @@ In some configuration the **Kerberos key distribution center** is installed on t
                 authPrincipal : "hdfs-hdp2-1@HDP2.COM";
                 // copy the core-site.xml file from HDFS server1 into etc1 directory
                 configPath : "etc1" ;
+                // Marke sure that the hdfsuser has write access to /user/xxxx directory on HDFS file system.
                 file :"TestFile-1.txt" ;
                 vmArg :"-Djava.security.krb5.conf=/etc/krb5-1.conf";
         }
