@@ -4,11 +4,11 @@ With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it 
 
 https://github.com/IBMStreams/streamsx.hdfs/releases
 
-It is possible for example to read files from one HDFS Cluster and write them to the other HDFS Cluster.
+It is possible to read files from one HDFS Cluster and write them to the other HDFS Cluster.
 
-Or it is possible to split the incoming streams in two or "n" streams and write every stream in a different HDFS file system.
+Or it is possible to split the incoming streams in two or  **n**  streams and write every stream in a different HDFS file system.
 
-The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
+The following configuration shows an overview about the connection of one IBM stream application to two different HDFS file systems.
  
 ![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
 
@@ -97,7 +97,7 @@ In some configuration the **Kerberos key distribution center** is installed on t
                 vmArg :"-Djava.security.krb5.conf=/etc/krb5-1.conf";
         }
 
-        // writes lines into HDFS 1
+        // writes lines into HDFS 2
         () as lineSink2 = HDFS2FileSink(LineIn)
         {
             param
