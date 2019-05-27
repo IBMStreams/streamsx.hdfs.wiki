@@ -1,0 +1,78 @@
+# How to connect to several HDFS file systems from one SPL application
+
+With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it is possible to connect to several HDFS server from one streams SPL application.
+It is possible for example to read files from one HDFS and write them to other.
+Or it is possible to split incoming streams in two or n streams and write every stream in a different HDFS file systems.
+The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
+ 
+
+1. Add the IP Address and the host names of both HDFS clusters into /etc/hosts file of stream server.
+1. Copy core-site-xml file from first HDFS server 1 in etc1 directory of your SPL project
+1. Copy core-site-xml file from first HDFS server 2 in etc2 directory of your SPL project
+1. Copy the hdfs-user keytab from first HDFS server1 into etc1 directory of your SPL project
+1. Copy the hdfs-user keytab from first HDFS server2 into etc2 directory of your SPL project
+1. if you have two different kerboros relaims copy them in /etc/directory
+
+In some configuration the Kerberos key distribution center is installed on HDFS server.
+
+The following SPL file demonstrates the connection from one SPL application to two different HDFS servers:   
+
+
+
+    namespace application ;
+
+    use com.ibm.streamsx.hdfs::HDFS2FileSink ;
+
+    composite HdfsKerberos
+    {
+    graph
+
+        // generates 20 lines
+        stream<rstring line> LineIn = Beacon(){
+            param
+                initDelay   : 1.0 ;
+                period      : 1.00;
+                iterations  : 20u ;
+            output
+                LineIn : line = "line" +(rstring)IterationCount();
+        }
+
+
+        () as printLineIn = Custom(LineIn)
+        {
+            logic
+            onTuple LineIn : printStringLn(line);
+        }
+        
+        // writes lines into HDFS 1
+        () as lineSink1 = HDFS2FileSink(LineIn)
+        {
+            param
+                // copy kerberos keytab file for your hdfs user from first HDFS server
+                // into etc1 directory
+                // replace the value of authKeytab with your principal
+                authKeytab : "etc1/hdfs.headless1.keytab" ;
+                // kerberos principal for your hdfs user from first HDFS server
+                // replace it with your principal
+                authPrincipal : "hdfs-hdp2-1@HDP2.COM";
+                // copy the core-site.xml file from HDFS server1 into etc1 directory
+                configPath : "etc1" ;
+                file :"TestFile-1.txt" ;
+                vmArg :"-Djava.security.krb5.conf=/etc/krb5-1.conf";
+        }
+
+        // writes lines into HDFS 1
+        () as lineSink2 = HDFS2FileSink(LineIn)
+        {
+            param
+                authKeytab : "etc2/hdfs.headless2.keytab" ;
+                authPrincipal : "hdfs-hdp2-2@HDP2.COM";
+                // copy the core-site.xml file from HDFS server1 into etc2 directory
+                configPath : "etc2" ;
+                file :"TestFile-2.txt" ;
+               // if you have two separate kerberos distribution servers 
+               // copy the file /etc/krb5.conf from your kerberos server in /etc/krb5-2.conf   
+               vmArg :"-Djava.security.krb5.conf=/etc/krb5-2.conf";
+        }
+    }
+
