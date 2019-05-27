@@ -6,7 +6,7 @@ https://github.com/IBMStreams/streamsx.hdfs/releases
 
 It is possible for example to read files from one HDFS and write them to the other HDFS Cluster.
 
-Or it is possible to split the incoming streams in two or "n" streams and write every stream in a different HDFS file systems.
+Or it is possible to split the incoming streams in two or "n" streams and write every stream in a different HDFS file system.
 
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
  
