@@ -9,6 +9,19 @@ The following configuration shows an overview about the connection of one stream
  
 ![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
 
+An **HDFS cluster** is comprised of a NameNode, which manages the cluster metadata, and DataNodes that store the data. Files and directories are represented on the NameNode by inodes. Inodes record attributes like permissions, modification and access times, or namespace and disk space quotas.
+
+More details in:
+
+https://hortonworks.com/apache/hdfs/#section_2
+
+https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-use-kerberos-authentication-in-streamsx.hdfs-toolkit
+
+
+
+### SPL sample
+
+The following SPL file demonstrates the connection from one SPL application to two different HDFS servers.   
 
 Before you start with the SPL application, please perform the following steps:
 
@@ -29,7 +42,6 @@ In some configuration the Kerberos key distribution centre is installed on the s
 
 
 
-The following SPL file demonstrates the connection from one SPL application to two different HDFS servers.   
 
     namespace application ;
 
