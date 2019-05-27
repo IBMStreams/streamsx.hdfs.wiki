@@ -2,7 +2,10 @@
 
 With the new version of **streamsx.hdfs** toolkit (version 4.1.1 or higher ) it is possible to connect to several HDFS servers from one streams SPL application.
 
+https://github.com/IBMStreams/streamsx.hdfs/releases
+
 It is possible for example to read files from one HDFS and write them to other.
+
 Or it is possible to split incoming streams in two or n streams and write every stream in a different HDFS file systems.
 
 The following configuration shows an overview about the connection of one stream application to two different HDFS file systems.
