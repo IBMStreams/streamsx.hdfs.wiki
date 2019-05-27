@@ -28,7 +28,7 @@ https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-use-kerberos-authenticat
 
 ### SPL sample
 
-The following SPL file demonstrates the connection from one SPL application to two different HDFS servers.   
+The following SPL sample demonstrates how to connect from one IBM stream application to two different HDFS servers.   
 
 Before you start with the SPL application, please perform the following steps:
 
