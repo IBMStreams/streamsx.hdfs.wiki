@@ -12,7 +12,7 @@ The following configuration shows an overview about the connection of one stream
  
 ![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
 
-An **HDFS cluster** is comprised of a NameNode, which manages the cluster metadata, and DataNodes that store the data. Files and directories are represented on the NameNode by inodes. Inodes record attributes like permissions, modification and access times, or namespace and disk space quotas.
+An **HDFS Cluster** is comprised of a **NameNode**, which manages the cluster metadata, and DataNodes (**DN**) that store the data. Files and directories are represented on the NameNode by inodes. Inodes record attributes like permissions, modification and access times, or namespace and disk space quotas.
 
 More details in:
 
