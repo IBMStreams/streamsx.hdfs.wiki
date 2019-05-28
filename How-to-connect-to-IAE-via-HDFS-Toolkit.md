@@ -1,6 +1,6 @@
 # How to connect to the IBM Analytics Engine on Cloud via HDFS Toolkit
 
-This document describes a step by step instruction to connect to The **Hadoop** file system on IBM cloud 
+This document describes a step by step instruction to connect to the **Hadoop** file system on IBM cloud 
 
 via **HDFS** Toolkit.
 
@@ -51,7 +51,7 @@ The following sample shows an IBM Analytics Engine service credentials:
     
 
 
-For a webdfs connection to the Hadoop file system, we need from Analytics Engine service credentials 3 parameters:
+For a webdfs connection to the Hadoop file system, we need 3 parameters from Analytics Engine service credentials:
     
 The **hdfsUri** has to be set to "webhdfs://IAE-server:port":
 
@@ -59,12 +59,14 @@ The value of **hdfsUser** has to be set to the **user** name of IAE.
 
 The value of **hdfsPassword** has to be set to the **password** of IAE.
 
+For example:
+
      $hdfsUri      = "webhdfs://chs-nxr-123-mn001.bi.services.us-south.bluemix.net:8443";
      $hdfsUser     = "clsadmin";
      $hdfsPassword = "IAEPASSWORD";  
 
 
-Copy "webhdfs" "user" and "password" from IBM Analytics Engine service credential and put it in the following spl file
+Copy "webhdfs" "user" and "password" from IBM Analytics Engine service credential and put it in the following SPL file
 
 
 ### 2 - Create a Streams application
@@ -85,7 +87,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
     /**
      * This SPL application shows how to connect to a Hadoop instance running on Cloud via webhdfs
      * Specify the name of a directory to read HDFS files as a submission time parameter.
-     * Additional required parameters are the hdfsUri of the HDFS server and the username and password information for authentication.
+     * Additional required parameters are the hdfsUri of the HDFS server, username and password for authentication.
      * To get these credentials:
      * Create a Analytics Engine service on IBM cloud.
      * https://console.bluemix.net/catalog/?search=Analytics%20Engine
@@ -348,6 +350,6 @@ To check the result, login on IAE server and check the contain of hadoop file sy
     -rw-r--r--   3 clsadmin biusers        290 2018-04-19 12:23 /user/clsadmin/testDirectory/20180419-142321-hdfs.out
 
        
-For more details about **hadoop** commands check this link:
+For more details about the **hadoop commands** check this link:
 
 https://hadoop.apache.org/docs/r2.4.1/hadoop-project-dist/hadoop-common/FileSystemShell.html
