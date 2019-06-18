@@ -42,15 +42,15 @@ Before you start with the SPL application, please perform the following steps:
 
 In some configuration the **Kerberos key distribution center** is installed on the same HDFS server.
 
-Make sure that the both HDFS server have the same realm as kerberos configuration.
+Make sure that the both HDFS server have the same **realm** as kerberos configuration.
 
-The ambari creates for two HDFS server separate ketab file with the same name.
+The ambari creates for two HDFS servers separate keytab files with the same name.
 
 For example
 
    /etc/security/keytabs/hdfs.headless.keytab
 
-But thy are different keytab and have different principals.
+But they are different keytab files and have different principals.
 
 Here is the SPL sample:
 
@@ -84,13 +84,13 @@ Here is the SPL sample:
         () as lineSink1 = HDFS2FileSink(LineIn)
         {
             param
-                // copy teh kerberos keytab file for your hdfs user from first HDFS server
+                // copy the kerberos keytab file for your hdfs user from first HDFS server
                 // into etc1 directory
                 // and change the value of authKeytab with your file name
                 authKeytab : "etc1/hdfs.headless1.keytab" ;
                 // kerberos principal for your hdfs user from first HDFS server
                 // replace it with your principal
-                authPrincipal : "hdfs-hdp2-1@HDP2.COM";
+                authPrincipal : "hdfs-hdpcluster1@HDP2.COM";
                 // copy the core-site.xml file from HDFS server1 into etc1 directory
                 configPath : "etc1" ;
                 // Marke sure that the hdfsuser has write access to /user/xxxx directory on HDFS file system.
@@ -108,7 +108,7 @@ Here is the SPL sample:
                 authKeytab : "etc2/hdfs.headless2.keytab" ;
                 // kerberos principal for your hdfs user from secund HDFS server
                 // replace it with your principal
-                authPrincipal : "hdfs-hdp2-2@HDP2.COM";
+                authPrincipal : "hdfs-hdpcluster2@HDP2.COM";
                 // copy the core-site.xml file from HDFS server2 into etc2 directory
                 configPath : "etc2" ;
                 file :"TestFile-2.txt" ;
