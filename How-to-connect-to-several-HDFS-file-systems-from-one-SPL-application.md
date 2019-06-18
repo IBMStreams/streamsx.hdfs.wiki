@@ -38,21 +38,21 @@ Before you start with the SPL application, please perform the following steps:
 1. Copy the **core-site-xml** file from first HDFS Cluster 2 into **etc2** directory of your SPL project
 1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc1** directory of your SPL project
 1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc2** directory of your SPL project
-1. if you have two different kerboros relams, copy thier configuration files  in **/etc** directory with different names.
-
-Foe example
-
-    /etc/ker5-1.conf
-
-    /etc/krb5-2.conf
-
-And set teh value of **vmArg** : parameter
-
 
 
 In some configuration the **Kerberos key distribution center** is installed on the same HDFS server.
 
+Make sure that the both HDFS server have the same realm as kerberos configuration.
 
+The ambari creates for two HDFS server separate ketab file with the same name.
+
+For example
+
+   /etc/security/keytabs/hdfs.headless.keytab
+
+But thy are different keytab and have different principals.
+
+Here is the SPL sample:
 
 
     namespace application ;
@@ -95,7 +95,7 @@ In some configuration the **Kerberos key distribution center** is installed on t
                 configPath : "etc1" ;
                 // Marke sure that the hdfsuser has write access to /user/xxxx directory on HDFS file system.
                 file :"TestFile-1.txt" ;
-                vmArg :"-Djava.security.krb5.conf=/etc/krb5-1.conf";
+                vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
         }
 
         // writes lines into HDFS 2
@@ -112,9 +112,7 @@ In some configuration the **Kerberos key distribution center** is installed on t
                 // copy the core-site.xml file from HDFS server2 into etc2 directory
                 configPath : "etc2" ;
                 file :"TestFile-2.txt" ;
-               // if you have two separate kerberos distribution servers 
-               // copy the file /etc/krb5.conf from your kerberos server in /etc/krb5-2.conf   
-               vmArg :"-Djava.security.krb5.conf=/etc/krb5-2.conf";
+                vmArg :"-Djava.security.krb5.conf=/etc/krb5.conf";
         }
     }
 
