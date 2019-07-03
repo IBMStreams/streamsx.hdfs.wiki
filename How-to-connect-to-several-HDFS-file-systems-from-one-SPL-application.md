@@ -10,7 +10,7 @@ Or it is possible to split the incoming streams in two or  **n**  streams and wr
 
 The following configuration shows an overview about the connection of one IBM stream application to two different HDFS file systems.
  
-![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg)
+![Cat](http://ibmstreams.github.io/streamsx.hdfs//images/2-HDFS-Server.jpg) 
 
 An **HDFS Cluster** is comprised of a **NameNode**, which manages the cluster metadata, and DataNodes (**DN**) that store the data. Files and directories are represented on the NameNode by inodes. Inodes record attributes like permissions, modification and access times, or namespace and disk space quotas.
 
