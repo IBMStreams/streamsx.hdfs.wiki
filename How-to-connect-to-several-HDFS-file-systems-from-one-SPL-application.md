@@ -34,10 +34,10 @@ Before you start with the SPL application, please perform the following steps:
 
 
 1. Add the IP Address and the host names of both HDFS clusters into **/etc/hosts** file of stream server.
-1. Copy the **core-site-xml** file from first HDFS Cluster 1 into **etc1** directory of your SPL project
-1. Copy the **core-site-xml** file from first HDFS Cluster 2 into **etc2** directory of your SPL project
-1. Copy the hdfs-user keytab from first HDFS Cluster 1 into **etc1** directory of your SPL project
-1. Copy the hdfs-user keytab from secund HDFS Cluster 2 into **etc2** directory of your SPL project
+1. Copy the **core-site-xml** file from HDFS Cluster 1 into **etc1** directory in your SPL project
+1. Copy the **core-site-xml** file from HDFS Cluster 2 into **etc2** directory in your SPL project
+1. Copy the hdfs-user keytab from HDFS Cluster 1 into **etc1** directory in your SPL project
+1. Copy the hdfs-user keytab from HDFS Cluster 2 into **etc2** directory in your SPL project
 
 
 In some configuration the **Kerberos key distribution center** is installed on the same HDFS server.
@@ -46,9 +46,8 @@ Make sure that the both HDFS server have the same **realm** as kerberos configur
 
 The ambari creates for two HDFS servers separate keytab files with the same name.
 
-For example
-
-   /etc/security/keytabs/hdfs.headless.keytab
+For example <br/>
+`/etc/security/keytabs/hdfs.headless.keytab`
 
 But they are different keytab files and have different principals.
 
