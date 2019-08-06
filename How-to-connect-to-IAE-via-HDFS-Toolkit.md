@@ -26,7 +26,6 @@ The following sample shows an IBM Analytics Engine service credentials:
      "apikey": "xyxyxyxyxyxyxyxyxyxyxyxyxyx",
       "cluster": {
       "cluster_id": "20180404-125209-123-VNhbnQRZ",
-      "password": "IAEPASSWORD",
       "service_endpoints": {
         "ambari_console": "https://chs-nxr-123-mn001.bi.services.us-south.bluemix.net:9443",
         "hive_hdfs": "hdfs:hive2://chs-nxr-123-mn001.bi.services.us-south.bluemix.net:8443/;ssl=true;transportMode=http;httpPath=gateway/default/hive",
@@ -40,33 +39,50 @@ The following sample shows an IBM Analytics Engine service credentials:
         "ssh": "ssh clsadmin@chs-nxr-123-mn003.bi.services.us-south.bluemix.net",
         "webhdfs": "https://chs-nxr-123-mn001.bi.services.us-south.bluemix.net:8443/gateway/default/webhdfs/v1/"
         },
-      
-      "user": "clsadmin"
       } 
     },
      "service_endpoints_ip": {
-         "ssh": "ssh clsadmin@169.60.137.126",
-         "webhdfs": "https://169.73.137.126:8443/gateway/default/webhdfs/v1/"
+         "ssh": "ssh clsadmin@19.60.137.126",
+         "webhdfs": "https://19.73.137.126:8443/gateway/default/webhdfs/v1/"
        .... 
     
 
+The user name and the password is not more a part of credentials:
+
+The user is `clsadmin` and you need to reset the password manually.
 
 For a webdfs connection to the Hadoop file system, we need 3 parameters from Analytics Engine service credentials:
     
-The **hdfsUri** has to be set to "webhdfs://IAE-server:port":
+The **hdfsUri** has to be set to `"webhdfs://IAE-server:port"`: <br/>
+You can find the ip address and the port of HDFS server in line : <br/>
+`"webhdfs": "https://19.73.137.126:8443/gateway/default/webhdfs/v1/"`<br/>
+in service credential. <br/>
+For example in this case you have to set the value of `hdfsUri` to :    <br/>
+`hdfsUri : "webhdfs://19.73.137.126:port";`<br/>
 
-The value of **hdfsUser** has to be set to the **user** name of IAE.
+The value of **hdfsUser** has to be set to the **user** name of IAE.<br/>
+You can find the user name in the following line of service credential:<br/>
+`"ssh": "ssh clsadmin@19.60.137.126"`
 
-The value of **hdfsPassword** has to be set to the **password** of IAE.
+The value of **hdfsPassword** has to be set to the **password** of IAE.<br/>
+Reset the password as described in: <br/>
+https://cloud.ibm.com/docs/services/AnalyticsEngine?topic=AnalyticsEngine-retrieve-cluster-credentials <br/>
+And copy the created password.
+
 
 For example:
 
-     $hdfsUri      = "webhdfs://chs-nxr-123-mn001.bi.services.us-south.bluemix.net:8443";
+     $hdfsUri      = "webhdfs://19.73.137.126:8443";
      $hdfsUser     = "clsadmin";
      $hdfsPassword = "IAEPASSWORD";  
 
 
-Copy "webhdfs" "user" and "password" from IBM Analytics Engine service credential and put it in the following SPL file
+Replace the value of `"$hdfsUri"` ,`"$hdfsUser"` and `"$hdfsPassword"` parameters with your IBM Analytics Engine service credential in the following SPL file.
+
+If you get SSL connection error:<br/>  
+`javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure` <br/>
+Add the following parameter in every HDFS operator.<br/>
+`vmArg :"-Dhttps.protocols=TLSv1.2";`
 
 
 ### 2 - Create a Streams application
@@ -119,7 +135,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
     composite CloudSample
     {
       param
-        expression<rstring> $hdfsUri      : getSubmissionTimeValue("hdfsUri", "webhdfs://169.73.137.126:8443") ;
+        expression<rstring> $hdfsUri      : getSubmissionTimeValue("hdfsUri", "webhdfs://19.73.137.126:8443") ;
         expression<rstring> $hdfsUser     : getSubmissionTimeValue("hdfsUser", "clsadmin") ;
         expression<rstring> $hdfsPassword : getSubmissionTimeValue("hdfsPassword", "IAE-Password") ;
         expression<rstring> $directory    : getSubmissionTimeValue("directory", "testDirectory") ;
@@ -185,6 +201,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
                 hdfsUser          : $hdfsUser ;
                 hdfsPassword      : $hdfsPassword ;
                 fileAttributeName : "filename" ;
+                vmArg        : "-Dhttps.protocols=TLSv1.2";
         }
 
         // print out the file name and the size of file
@@ -207,6 +224,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
                 hdfsUri      : $hdfsUri ;
                 hdfsUser     : $hdfsUser ;
                 hdfsPassword : $hdfsPassword ;
+                vmArg        : "-Dhttps.protocols=TLSv1.2";
         }
 
         //print out the names of each file found in the directory
@@ -227,6 +245,7 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
                 hdfsUri      : $hdfsUri ;
                 hdfsUser     : $hdfsUser ;
                 hdfsPassword : $hdfsPassword ;
+                vmArg        : "-Dhttps.protocols=TLSv1.2";
         }
 
         //print out the lines from file found in the directory
