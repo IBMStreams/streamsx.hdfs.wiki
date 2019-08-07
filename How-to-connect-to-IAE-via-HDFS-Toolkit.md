@@ -1,24 +1,19 @@
 # How to connect to the IBM Analytics Engine on Cloud via HDFS Toolkit
 
-This document describes a step by step instruction to connect to the **Hadoop** file system on IBM cloud 
-
-via **HDFS** Toolkit.
+This document describes a step by step instruction to connect to the **Hadoop** file system on IBM cloud via **streamsx.hdfs** Toolkit.
 
 
 ### 1 - Create an IBM Analytics Engine (**IAE**) service 
 
-Create an IBM Analytics Engine service on IBM cloud.
-
-Select the **AE1.0 Spark and Hadoop** as Software package 
-
+- Create an IBM Analytics Engine service on IBM cloud.<br/>
+Select the **AE1.0 Spark and Hadoop** for HDP2.x or **AE1.2" for HDP3.1 as Software package <br/>
 https://console.bluemix.net/catalog/?search=Analytics%20Engine
 
-For more information about IBM Analytics Engine check this link: 
+  For more information about IBM Analytics Engine check this link: <br/>
+  https://console.bluemix.net/docs/services/AnalyticsEngine/index.html#introduction
 
-https://console.bluemix.net/docs/services/AnalyticsEngine/index.html#introduction
 
-
-Create a service credential for Analytics Engine service on IBM cloud.
+- Create a service credential for Analytics Engine service on IBM cloud.
 
 The following sample shows an IBM Analytics Engine service credentials: 
 
@@ -47,10 +42,8 @@ The following sample shows an IBM Analytics Engine service credentials:
        .... 
     
 
-The user name and the password is not more a part of credentials:
-
-The user is `clsadmin` and you need to reset the password manually.
-
+The user name and the password is not more a part of credentials:<br/>
+The user is `clsadmin` and you need to reset the password manually.<br/>
 For a webdfs connection to the Hadoop file system, we need 3 parameters from Analytics Engine service credentials:
     
 The **hdfsUri** has to be set to `"webhdfs://IAE-server:port"`: <br/>
@@ -79,13 +72,20 @@ For example:
 
 Replace the value of `"$hdfsUri"` ,`"$hdfsUser"` and `"$hdfsPassword"` parameters with your IBM Analytics Engine service credential in the following SPL file.
 
-If you get SSL connection error:<br/>  
+### 2 - Set TLS version of the SSL handshake
+If you get the following SSL connection error: 
 `javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure` <br/>
+You have to set the TLS version on your JAVA client.<br/>
+There are two properties that a java application can use to specify the TLS version of the SSL handshake. <br/>
+`jdk.tls.client.protocols="TLSv1.2"`
+and
+`https.protocols="TLSv1.2"`<br/>
+The streams JAVA operators have possibility to use the `vmArg` parameter to specify additional JVM arguments.<br/>
 Add the following parameter in every HDFS operator.<br/>
 `vmArg :"-Dhttps.protocols=TLSv1.2";`
 
 
-### 2 - Create a Streams application
+### 3 - Create a Streams application
 
 Create a new project **CloudSample** in your workspace:
 
@@ -113,7 +113,9 @@ The CloudSample runs with HDFS Toolkit version **4.0.0** or higher.
      * And replace the value of hdfsUser and hdfsPassword in this spl file with values 
      * from user and password in IAE credential
      * The value of $hdfsUri is  webhdfs://<host>:<port>
-     * 
+     * Reset the password as described in: <br/>
+     * https://cloud.ibm.com/docs/services/AnalyticsEngine?topic=AnalyticsEngine-retrieve-cluster-credentials
+     * And copy the created password.
      * It is also possible to set the value of these parameters during the submission.
      * 
      * If you want to run this sample in on-perm Streams server, you have to unset 
