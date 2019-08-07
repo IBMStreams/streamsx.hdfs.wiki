@@ -6,7 +6,7 @@ This document describes a step by step instruction to connect to the **Hadoop** 
 ### 1 - Create an IBM Analytics Engine (**IAE**) service 
 
 - Create an IBM Analytics Engine service on IBM cloud.<br/>
-Select the **AE1.0 Spark and Hadoop** for HDP2.x or **AE1.2" for HDP3.1 as Software package <br/>
+Select the **AE1.0 Spark and Hadoop** for HDP2.x or **AE1.2** for HDP3.1 as Software package <br/>
 https://console.bluemix.net/catalog/?search=Analytics%20Engine
 
   For more information about IBM Analytics Engine check this link: <br/>
