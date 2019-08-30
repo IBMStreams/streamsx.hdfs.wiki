@@ -1,12 +1,52 @@
 ## Getting Started at the Command-Line
 To get started with developing the HDFS toolkit.
 
-1. Clone the repository to your local file system.
-1. Install Maven
-1. Once Maven is installed, export M2_HOME="Mavin_Install_Location"
-1. Go to the root of the toolkit (com.ibm.streamsx.hdfs)
-1. Type "ant"
+Before you start with making the **streamsx.hdfs** toolkit, make sure that:
+- The latest version of `IBM Streams` installed on your server.
+- The `git` is installed on your stream server and you have access to the github repositories on https://github.com/IBMStreams/
+- The apache tools `maven` and `ant` are installed on your server
 
+Here is a short installation guide for `maven` and `ant`:
+
+1- Install `maven`. Once `maven` is installed, export M2_HOME="maven_Install_Location"
+```
+su -
+mkdir -p /opt/apache
+cd /opt/apache
+wget mirror.checkdomain.de/apache/maven/maven-3/3.6.1/binaries/apache-maven-3.6.1-bin.tar.gz
+tar -xzvf apache-maven-3.6.1-bin.tar.gz
+su - streamsadmin
+echo "export M2_HOME=/opt/apache/apache-maven-3.6.1" >> ~/.bashrc
+```
+2- Install `ant`. Once `ant` is installed, export ANT_HOME="ant_Install_Location"
+
+```
+su -
+mkdir -p /opt/apache
+cd /opt/apache
+wget  apache.mirror.digionline.de//ant/binaries/apache-ant-1.10.6-bin.tar.gz
+tar -xzvf apache-ant-1.10.6-bin.tar.gz
+su - streamsadmin
+echo "export ANT_HOME=/opt/apache/apache-ant-1.10.6" >> ~/.bashrc
+```
+3- Set the environment variable PATH
+```
+echo "export JAVA_HOME=$STREAMS_INSTALL/java" >> ~/.bashrc
+echo "export PATH=$JAVA_HOME/bin:ANT_HOME/bin:M2_HOME/bin:$PATH" >> ~/.bashrc
+source ~/.bashrc
+```
+4- Clone the repository to your local file system.
+  
+```
+mkdir ~/workspace
+cd ~/workspace
+git clone https://github.com/IBMStreams/streamsx.hdfs.git
+```
+5- Go to the root of the toolkit (streamsx.hdfs) and type ant
+```
+cd streamsx.hdfs
+ant
+```
 This will invoke the Ant Build.  build.xml will in turn invoke Maven to download all dependencies required. build.xml will proceed to build the java files and call spl-make-toolkit.
 
 ## Getting Started with Streams Studio
