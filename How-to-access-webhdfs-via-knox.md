@@ -72,8 +72,11 @@ It is possible to start/stop `knox` service and Demo LDAP from the Ambari web in
 ### Test the knox access via `curl` from your client server.
 
 ```
-curl -k -u hdfs:hdfs-password https://hdfs1.fyre.ibm.com:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
+curl -k -u hdfs:hdfs-password https:<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
 ```
+Or you can create a new dierctory
+curl -k -X PUT -u hdfs:hdfs-password https://<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/hdfs/foo?op=MKDIRS&permission=777
+
 If your configuration is correct, this `curl` command returns the name of all directories.
 
 ### Create a test directory for hdfs user on HDSF
