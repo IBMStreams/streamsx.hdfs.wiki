@@ -3,10 +3,13 @@
 The Apache Knox Gateway is a system that provides a single point of authentication and access for Apache Hadoop services in a cluster.
 https://knox.apache.org/books/knox-1-4-0/user-guide.html
 
-The `streamsx.hdfs` toolkit uses this interface to access webHDFS
+The `streamsx.hdfs` toolkit uses the REST API interface of webHDFS to access the HDFS file sytem.<br/>
+https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.html
 
 
 ## KNOX Configuration 
+Before we start with our SPL demo application, we have to configure and start the `knox` service.
+
 ### Add new LDAP user 
 
 ```
@@ -80,7 +83,9 @@ hadoop fs -mkdir  /user/hdfs/out
 
 The streamsx.hdfs toolkit supports from version 5.0.0 a new parameter `credentials`. <br/>
 This optional parameter specifies the JSON string that contains the hdfs credentials key/value pairs for user, password and webhdfs .<br/>
-This parameter can also be specified in an application configuration.
+This parameter can also be specified in an application configuration.<br/>
+https://github.com/IBMStreams/streamsx.hdfs/releases/tag/v5.0.0
+
 The JSON string must to have the following format:
 ```
 {
@@ -89,7 +94,7 @@ The JSON string must to have the following format:
     "webhdfs"  : "webhdfs://ip-address:8443"
 }
 ```
-https://github.com/IBMStreams/streamsx.hdfs/releases/tag/v5.0.0
+It is also possible to access to IAE (IBM Analytic Engine) via credentials.
 
 The following SPL sample uses credentials to access webHDFS:
 
