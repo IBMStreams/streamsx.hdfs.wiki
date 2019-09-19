@@ -3,7 +3,7 @@
 The Apache Knox Gateway is a system that provides a single point of authentication and access for Apache Hadoop services in a cluster.
 https://knox.apache.org/books/knox-1-4-0/user-guide.html
 
-The `streamsx.hdfs` toolkit uses the REST API interface of webHDFS to access the HDFS file sytem.<br/>
+The `streamsx.hdfs` toolkit uses the `knox` authentication to access HDFS via REST API interface of webHDFS.<br/>
 https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.html
 
 
@@ -11,18 +11,22 @@ https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.h
 Before we start with our SPL demo application, we have to configure and start the `knox` service.
 
 ### Add new LDAP user 
+Login as `root` in your Hadoop server and perform the following steps:
 
-```
+
 cd {GATEWAY_HOME}
+```
 cd /usr/hdp/current/knox-server/
-# make a backup from LDAP user file.
+```
+Make a backup from LDAP user file.
+```
 cp ./conf/users.ldif ./conf/users.ldif1
 ```
 Edit the LDAP user file: <br/>
-Due to the security issues, remove all already available demo users like guest, sam, tom from the users.ldif.<br/>
+Due to the security issues, remove all already available demo users like `guest`, `sam`, `tom` from the list of users in ldif file.<br/>
 And add your own user and password into users.ldif file.
 
-Here is an LDIF example for user hdfs.
+Here is a LDIF example for user hdfs.
 
 ```
 # Please replace with site specific values
@@ -61,16 +65,18 @@ Starting LDAP succeeded with PID 28870.
 bin/ldap.sh status
 LDAP is running with PID 28870.
 ```
-It is also possible to start/stop Demo LDAP from the Ambari web interface.
 
-### Start the Knox service, and then start the Demo LDAP 
+### Start the Knox service
+It is possible to start/stop `knox` service and Demo LDAP from the Ambari web interface.
 
 ### Test the knox access via `curl` from your client server.
 
 ```
 curl -k -u hdfs:hdfs-password https://hdfs1.fyre.ibm.com:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
 ```
+If your configuration is correct, this `curl` command returns the name of all directories.
 
+### Create a test directory for hdfs user on HDSF
 Login on your hadoop server and create a test directory
 
 ```
@@ -94,9 +100,17 @@ The JSON string must to have the following format:
     "webhdfs"  : "webhdfs://ip-address:8443"
 }
 ```
-It is also possible to access to IAE (IBM Analytic Engine) via credentials.
+### IAE credentials
+It is also possible to access to IAE (IBM Analytic Engine) via credentials.<br/>
+https://cloud.ibm.com/catalog/services/analytics-engine?customCreatePageKey=catalog-custom-key-cfcuq9bj
+The IAE user name is `clsadmin` and the value of password has to be set to the password of IAE.
+The reset the IAI password as described in: <br/>
+https://cloud.ibm.com/docs/services/AnalyticsEngine?topic=AnalyticsEngine-retrieve-cluster-credentials<br/>
+Reset the IAE password and copy the created password and set it ass password in the SPL credentials. <br/>
+The webhdfs information (hostname:port) is a part of IAE credentials.<br/>
 
-The following SPL sample uses credentials to access webHDFS:
+The following SPL sample uses credentials to access webHDFS. <br/>
+Before you make the SPL application you have to replace the credentials properties with credentials of your Hadoop server. 
 
 ```
 /*******************************************************************************
