@@ -11,6 +11,7 @@ Welcome to the streamsx.hdfs wiki!
 [How to connect to several HDFS file systems from one SPL application](
 https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-connect-to-several-HDFS-file-systems-from-one-SPL-application)
 
-
+[How to access webhdfs via knox](
+https://github.com/IBMStreams/streamsx.hdfs/wiki/How-to-access-webhdfs-via-knox)
 
 
