@@ -74,13 +74,15 @@ It is possible to start/stop `knox` service and Demo LDAP from the Ambari web in
 ```
 curl -k -u hdfs:hdfs-password https:<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
 ```
-Or you can create a new dierctory
-curl -k -X PUT -u hdfs:hdfs-password https://<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/hdfs/foo?op=MKDIRS&permission=777
-
 If your configuration is correct, this `curl` command returns the name of all directories.
 
+Or you can create a new directory with this command. <br/>
+```
+curl -k -X PUT -u hdfs:hdfs-password https://<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/hdfs/foo?op=MKDIRS&permission=777
+```
+
 ### Create a test directory for hdfs user on HDSF
-Login on your hadoop server and create a test directory
+Login on your Hadoop server and create a test directory
 
 ```
 su - hdfs
@@ -126,23 +128,22 @@ use com.ibm.streamsx.hdfs::* ;
 
 /**
  * The webHDFS sample demonstrates how to access webhdfs via knox useer and password.
- * A Beacon operator generates some test line 
- * HdfsFileSink writes every 10 lines in a new file in /user/hdfs/out directory
- * HdfsDirScanOut scans the given directory (out) from HDFS, which is the user's home directory and returns the file names
- * HdfsFileSource reads files and returns lines. It uses the file name from directory scan to read the file
- * CopyFromHdfsToLocal copies all incoming files (/user/hdfs/out/output-xx.txt) from input port into local directory data.
+ * A Beacon operator generates some test lines.
+ * HdfsFileSink writes every 10 lines in a new file in /user/hdfs/out directory.
+ * HdfsDirScanOut scans the given directory (out) from HDFS, which is locates in the 
+ * user's home directory (/user/hdfs/out) and returns the file names.
+ * HdfsFileSource gets the file name via input stream from HdfsDirScanOut and reads files and returns lines. 
+ * CopyFromHdfsToLocal copies all incoming files (/user/hdfs/out/output-xx.txt) from input port into 
+ * a local directory (data).
  * Prints operators are Custom and prints the output of HDFS operators
  */
 composite webHDFS
 {
   param
-    expression<rstring> $credentials : getSubmissionTimeValue("credentials", "{
-            \"user\": \"hdfs\",
-            \"webhdfs\": \"webhdfs://<your-haddop-server>:8443\",
-            \"password\": \"hdfs-password\"
-        }") ;
-  graph
+    expression<rstring> $credentials : getSubmissionTimeValue("credentials", 
+    	"{ 'user': 'hdfs', 'webhdfs': 'webhdfs://<yourhadoop-server>:8443', 'password': 'hdfspassword'}" );
 
+  graph
 
     // generates lines
     stream<rstring line> CreateLines = Beacon()
@@ -171,7 +172,6 @@ composite webHDFS
         {
           printStringLn("HdfsFileSink fileName , size : " +(rstring) HdfsFileSink) ;
         }
-
     }
 
       // HdfsDirScanOut scans the given directory from HDFS, default to . which is the user's home directory
@@ -193,7 +193,6 @@ composite webHDFS
         {
           printStringLn("HdfsDirScanOut fileName  : " +(rstring) HdfsDirScanOut) ;
         }
-
     }
 
     // HdfsFileSource reads files and returns lines into output port
@@ -212,7 +211,6 @@ composite webHDFS
         {
           printStringLn("HdfsFileSource   line : " + lines) ;
         }
-
     }
 
     // copies all incoming files from input port /user/hdfs/out/outputx.txt into local data directory.
@@ -225,7 +223,6 @@ composite webHDFS
                 overwriteDestinationFile : true ;
                 direction : copyToLocalFile ;
                 credentials : $credentials ;
-  
     }
 
     //print out the message and the elapsed time  
@@ -236,7 +233,6 @@ composite webHDFS
         {
           printStringLn("CopyFromHdfsToLocal message,  elapsedTime : " +(rstring) CopyFromHdfsToLocal) ;
         }
-
     }
 
 }
