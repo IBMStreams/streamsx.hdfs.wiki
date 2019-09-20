@@ -1,14 +1,14 @@
 # How to access webhdfs via knox
 
-The Apache Knox Gateway is a system that provides a single point of authentication and access for Apache Hadoop services in a cluster.
+The Apache Knox Gateway is a system that provides a single point of authentication and access for Apache Hadoop services in a cluster. <br/>
 https://knox.apache.org/books/knox-1-4-0/user-guide.html
 
-The `streamsx.hdfs` toolkit uses the `knox` authentication to access HDFS via REST API interface of webHDFS.<br/>
+The `streamsx.hdfs` toolkit uses the `knox` authentication to access HDFS via REST API interface of `webHDFS`.<br/>
 https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.html
 
 
 ## KNOX Configuration 
-Before we start with our SPL demo application, we have to configure and start the `knox` service.
+Before you start with the SPL demo application, you have to configure and start the `knox` service in your Hadoop server.
 
 ### Add new LDAP user 
 Login as `root` in your Hadoop server and perform the following steps:
@@ -74,15 +74,15 @@ It is possible to start/stop `knox` service and Demo LDAP from the Ambari web in
 ```
 curl -k -u hdfs:hdfs-password https:<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
 ```
-If your configuration is correct, this `curl` command returns the name of all directories.
+If your configuration is correct, this `curl` command returns the name of all directories in /user.
 
-Or you can create a new directory with this command. <br/>
+You can also create a new directory with this `curl` command. <br/>
 ```
 curl -k -X PUT -u hdfs:hdfs-password https://<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/hdfs/foo?op=MKDIRS&permission=777
 ```
 
 ### Create a test directory for hdfs user on HDSF
-Login on your Hadoop server and create a test directory
+Login as root on your Hadoop server, change user to `hdfs` and create a test directory
 
 ```
 su - hdfs
@@ -93,25 +93,27 @@ hadoop fs -mkdir  /user/hdfs/out
 ## SPL sample
 
 The streamsx.hdfs toolkit supports from version 5.0.0 a new parameter `credentials`. <br/>
-This optional parameter specifies the JSON string that contains the hdfs credentials key/value pairs for user, password and webhdfs .<br/>
+This optional parameter specifies the JSON string that contains the hdfs credentials key/value pairs for `user`, `password` and `webhdfs` .<br/>
 This parameter can also be specified in an application configuration.<br/>
 https://github.com/IBMStreams/streamsx.hdfs/releases/tag/v5.0.0
 
 The JSON string must to have the following format:
 ```
 {
-    "user"     : "user",
-    "password" : "hdfs-password",
-    "webhdfs"  : "webhdfs://ip-address:8443"
+    'user'     : 'user',
+    'password' : "hdfs-password',
+    'webhdfs'  : 'webhdfs://ip-address:8443'
 }
 ```
 ### IAE credentials
-It is also possible to access to IAE (IBM Analytic Engine) via credentials.<br/>
+The IBM Analytic Engine on cloud is based on Hadoop 3.1 and supports webHDFS and knox.<br/>
 https://cloud.ibm.com/catalog/services/analytics-engine?customCreatePageKey=catalog-custom-key-cfcuq9bj
+
+It is also possible to access to IAE via credentials.<br/>
 The IAE user name is `clsadmin` and the value of password has to be set to the password of IAE.
-The reset the IAI password as described in: <br/>
+Reset the IAE password and copy the created password and set it as password in the SPL credentials. <br/>
+How to reset the IAI password described in: <br/>
 https://cloud.ibm.com/docs/services/AnalyticsEngine?topic=AnalyticsEngine-retrieve-cluster-credentials<br/>
-Reset the IAE password and copy the created password and set it ass password in the SPL credentials. <br/>
 The webhdfs information (hostname:port) is a part of IAE credentials.<br/>
 
 The following SPL sample uses credentials to access webHDFS. <br/>
