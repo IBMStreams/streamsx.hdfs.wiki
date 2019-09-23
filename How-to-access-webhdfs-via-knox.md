@@ -65,6 +65,25 @@ Starting LDAP succeeded with PID 28870.
 bin/ldap.sh status
 LDAP is running with PID 28870.
 ```
+### Kerberos configuration
+
+If your Hadoop cluster is `kerberized`, check if the following configuration parameters <br/>
+are set in the `hdfs-site.xml` file:
+```
+<name>dfs.web.authentication.kerberos.keytab</name>
+<name>dfs.web.authentication.kerberos.principal</name>
+<name>dfs.webhdfs.enabled</name>
+```
+
+And change the value of following property in your core-site.xml file to `*`:
+```
+<property>
+   <name>hadoop.proxyuser.knox.groups</name>
+   <value>*</value>
+</property>
+```
+
+ 
 
 ### Start the Knox service
 It is possible to start/stop `knox` service and Demo LDAP from the Ambari web interface.
