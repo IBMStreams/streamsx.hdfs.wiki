@@ -164,10 +164,11 @@ Before you make the SPL application you have to replace the credentials properti
  * HdfsFileSink writes every 10 lines in a new file in /user/hdfs/out directory.
  * HdfsDirScanOut scans the given directory (out) from HDFS, which is locates in the 
  * user's home directory (/user/hdfs/out) and returns the file names.
- * HdfsFileSource gets the file name via input stream from HdfsDirScanOut and reads files and returns lines. 
- * CopyFromHdfsToLocal copies all incoming files (/user/hdfs/out/output-xx.txt) from input port into 
- * a local directory (data).
- * Prints operators are Custom and prints the output of HDFS operators
+ * HdfsFileSource gets the file name via input stream from HdfsDirScanOut 
+ * and reads files and returns lines. 
+ * CopyFromHdfsToLocal copies all incoming files (/user/hdfs/out/output-xx.txt) 
+ * from input port into a local directory (data).
+ * Prints operators are Custom operators. They prints the output of HDFS operators
  */
 
 namespace application ;
