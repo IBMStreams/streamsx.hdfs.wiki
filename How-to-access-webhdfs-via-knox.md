@@ -134,7 +134,7 @@ The JSON string must to have the following format:
 ```
 {
     'user'     : 'user',
-    'password' : "hdfs-password',
+    'password' : 'hdfs-password',
     'webhdfs'  : 'webhdfs://ip-address:8443'
 }
 ```
