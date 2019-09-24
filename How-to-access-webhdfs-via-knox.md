@@ -1,10 +1,21 @@
 # How to access webhdfs via knox
 
-The Apache Knox Gateway is a system that provides a single point of authentication and access for Apache Hadoop services in a cluster. <br/>
+The Apache Knox Gateway is a service that provides a single point of authentication and access for Apache Hadoop services in a cluster. <br/>
 https://knox.apache.org/books/knox-1-4-0/user-guide.html
 
 The `streamsx.hdfs` toolkit uses the `knox` authentication to access HDFS via REST API interface of `webHDFS`.<br/>
 https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.html
+
+### Benefit of knox authentication
+- It is secure.
+- It is not necessary to install any Hadoop client.
+- It is not necessary to copy any XML configuration file on the client server.
+- It is not necessary to set any environment variable like HADOOP_HOME.
+- It provides a single access point for all REST and HTTP interactions with Apache Hadoop cluster .
+- Kerberos Encapsulation. Kerberos requires a client side library and complex client side configuration. By encapsulating Kerberos via Knox, it is not necessary to copy any keytab and configuration files on clinet server.
+
+https://www.cloudera.com/products/open-source/apache-hadoop/apache-knox.html
+
 
 
 ## KNOX Configuration 
@@ -86,7 +97,10 @@ And change the value of following property in your core-site.xml file to `*`:
  
 
 ### Start the Knox service
-It is possible to start/stop `knox` service and Demo LDAP from the Ambari web interface.
+```
+su -l knox -c "/usr/hdp/current/knox-server/bin/gateway.sh start"
+```
+It is also possible to start/stop `knox` service and Demo LDAP from the Ambari web interface.
 
 ### Test the knox access via `curl` from your client server.
 
@@ -143,12 +157,9 @@ Before you make the SPL application you have to replace the credentials properti
 * Copyright (C) 2019, International Business Machines Corporation
 * All Rights Reserved
 *******************************************************************************/
-namespace application ;
-
-use com.ibm.streamsx.hdfs::* ;
 
 /**
- * The webHDFS sample demonstrates how to access webhdfs via knox useer and password.
+ * The webHDFS sample demonstrates how to access webhdfs via knox user and password.
  * A Beacon operator generates some test lines.
  * HdfsFileSink writes every 10 lines in a new file in /user/hdfs/out directory.
  * HdfsDirScanOut scans the given directory (out) from HDFS, which is locates in the 
@@ -158,6 +169,12 @@ use com.ibm.streamsx.hdfs::* ;
  * a local directory (data).
  * Prints operators are Custom and prints the output of HDFS operators
  */
+
+namespace application ;
+
+use com.ibm.streamsx.hdfs::* ;
+
+
 composite webHDFS
 {
   param
