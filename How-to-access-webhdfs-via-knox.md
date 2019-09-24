@@ -7,7 +7,8 @@ The `streamsx.hdfs` toolkit uses the `knox` authentication to access HDFS via RE
 https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-hdfs/WebHDFS.html
 
 ### Benefit of knox authentication
-- It is secure.
+- It is secure. Security is enhanced because Knox exposes the REST/HTTP services of Hadoop without exposing network details by using an out-of-the-box SSL.
+- Protects the details of the Hadoop cluster deployment so that hosts and ports are hidden from end users.
 - It is not necessary to install any Hadoop client.
 - It is not necessary to copy any XML configuration file on the client server.
 - It is not necessary to set any environment variable like HADOOP_HOME.
