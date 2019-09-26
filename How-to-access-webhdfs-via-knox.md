@@ -77,6 +77,8 @@ Starting LDAP succeeded with PID 28870.
 bin/ldap.sh status
 LDAP is running with PID 28870.
 ```
+It is also possible to change the LDAP users over Ambari GUI. services-> knox -> Adnavced users-ldif
+
 ### Kerberos configuration
 
 If your Hadoop cluster is `kerberized`, check if the following configuration parameters <br/>
@@ -106,7 +108,7 @@ It is also possible to start/stop `knox` service and Demo LDAP from the Ambari w
 ### Test the knox access via `curl` from your client server.
 
 ```
-curl -k -u hdfs:hdfs-password https:<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
+curl -k -u hdfs:hdfs-password https://<your-hadoop-server>:8443/gateway/default/webhdfs/v1/user/?op=LISTSTATUS
 ```
 If your configuration is correct, this `curl` command returns the name of all directories in /user.
 
