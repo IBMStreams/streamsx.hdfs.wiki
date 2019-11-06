@@ -270,11 +270,11 @@ composite webHDFS
     //print out the message and the elapsed time  
     () as PrintCopyFromHdfsToLocal = Custom(CopyFromHdfsToLocal)
     {
-      logic
-        onTuple CopyFromHdfsToLocal :
-        {
-          printStringLn("CopyFromHdfsToLocal message,  elapsedTime : " +(rstring) CopyFromHdfsToLocal) ;
-        }
+        logic
+            onTuple CopyFromHdfsToLocal :
+            {
+                 printStringLn("CopyFromHdfsToLocal message,  elapsedTime : " +(rstring) CopyFromHdfsToLocal) ;
+            }
     }
 
 }
