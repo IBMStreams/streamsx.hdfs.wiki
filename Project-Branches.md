@@ -9,7 +9,7 @@ There are two types of branches in the toolkit:
 
 Current Branches:
 
-* master -- active development
+* develop -- active development
 * v3.0.10x_m -- targeted for Streams 4.2.x FP
 * streams_4.1 -- targeted for Streams 4.1.x FP
 * streams_4.0 -- targeted for Streams 4.0.0 next available FP
